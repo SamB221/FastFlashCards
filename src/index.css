@@ -413,6 +413,15 @@ p {
     width: 100%;
 }
 
+.cardBuilder textarea.textInput2 {
+    display: block;
+    field-sizing: content;
+    min-height: calc(1lh + 12px + 0.25rem);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    resize: none;
+}
+
 input[type=submit] {
     width: 100%;
     background-color: var(--primary);
@@ -692,8 +701,10 @@ input[type=submit]:hover {
     flex-wrap: wrap;
 }
 
-.flex-child {
-    flex: 1;
+.cardBuilder .flex-child {
+    flex: 1 1 10rem;
+    min-width: 0;
+    white-space: normal;
 }
 
 .feedbackBox {

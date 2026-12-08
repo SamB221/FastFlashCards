@@ -20,8 +20,8 @@ const CardBuilder = ({ id, num, cardData, onChange, removeCard }) => {
                 <h3>{num}</h3>
                 <div className="flex">
                     <div className="flex-child">
-                        <input
-                            type="text" 
+                        <textarea
+                            rows={1}
                             autoComplete="off"
                             id={termId} 
                             className="textInput2" 
@@ -32,8 +32,8 @@ const CardBuilder = ({ id, num, cardData, onChange, removeCard }) => {
                         <label htmlFor={termId}><h3>Enter a term</h3></label>
                     </div>
                     <div className="flex-child">
-                        <input 
-                            type="text" 
+                        <textarea
+                            rows={1}
                             autoComplete="off"
                             id={defId} 
                             className="textInput2" 
