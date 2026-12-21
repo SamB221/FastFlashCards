@@ -1,16 +1,17 @@
-import { TextForm, TextInput } from '../components/TextForm';
-import Button from '../components/Button';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Title from '../components/Title';
-import Spinner from '../components/BoltSpinner';
+import { LoaderCircle } from 'lucide-react';
+import Button from '../components/Button';
+import SetCreationLayout from '../components/SetCreationLayout';
 import { useAuth } from '../AuthContext';
 import editSet from '../functions/editSet';
+
+const fieldStyle = 'mt-2 w-full rounded-xl border-2 border-black bg-page px-4 py-3 text-base placeholder:text-ink/60';
 
 const GeneratePage = () => {
     const { user, isLoading } = useAuth();
 
-    const [status, setStatus] = useState("");
+    const [status, setStatus] = useState("prompt");
     const [set, setSet] = useState([]);
     const [prompt, setPrompt] = useState("");
     const [setName, setSetName] = useState("");
@@ -65,11 +66,11 @@ const GeneratePage = () => {
             const result = await generate(prompt.trim());
 
             setSet(result);
-            setStatus("complete");
+            setStatus("review");
         } catch (error) {
             console.error("Generation failed:", error);
 
-            setStatus("");
+            setStatus("prompt");
             setError(
                 "Unable to generate flashcards. Please try again."
             );
@@ -77,14 +78,14 @@ const GeneratePage = () => {
     }
 
     function goBack() {
-        setSet([]);
-        setStatus("");
+        if (isSaving) return;
         setError("");
-    }
-
-    function approveSet() {
-        setError("");
-        setStatus("naming");
+        if (status === "naming") {
+            setStatus("review");
+        } else {
+            setSet([]);
+            setStatus("prompt");
+        }
     }
 
     async function nameSet(event) {
@@ -115,165 +116,118 @@ const GeneratePage = () => {
         }
     }
 
-    if (status === "awaiting") {
-        return (
-            <>
-                <Title title="Generate" back="true" />
-                <Spinner />
-            </>
-        );
-    }
-
-    if (status === "naming") {
-        return (
-            <>
-                <Title title="Generate" back="true" />
-
-                <TextForm
-                    onSubmit={nameSet}
-                >
-                    <label htmlFor="setName">
-                        <p>
-                            One more step! Let's give it a name
-                        </p>
-                    </label>
-
-                    <TextInput
-                        id="setName"
-                        name="setName"
-                        placeholder="Enter a name..."
-                        value={setName}
-                        onChange={event =>
-                            setSetName(event.target.value)
-                        }
-                        maxLength={100}
-                        disabled={isSaving}
-                    />
-
-                    {error && (
-                        <p
-                            role="alert"
-                            style={{
-                                color: "#e54848",
-                                fontSize: "16px"
-                            }}
-                        >
-                            {error}
-                        </p>
-                    )}
-
-                    <Button variant="ai" size="submit" type="submit" disabled={isLoading || isSaving}>
-                        {isSaving ? "Saving..." : "All done!"}
-                    </Button>
-                </TextForm>
-            </>
-        );
-    }
-
-    if (set.length > 0) {
-        return (
-            <>
-                <Title title="Generate" back="true" />
-
-                <h1 className="text-center text-ink">
-                    How does this look?
-                </h1>
-
-                <p className="text-center text-ink">
-                    You can edit individual terms after saving
-                </p>
-
-                <section className="py-4">
-                    <div className="mx-auto w-full px-4">
-                        <div className="grid grid-cols-2 p-4 gap-5 min-[651px]:grid-cols-3 min-[901px]:grid-cols-4">
-                            {set.map((item, index) => (
-                                <div
-                                    key={index}
-                                    className="rounded-2xl bg-card p-6 text-ink [overflow-wrap:anywhere] drop-shadow-[3px_3px_2px_var(--purplePrimary)] animateCard"
-                                    style={{
-                                        animationDelay: `${index * 0.04}s`
-                                    }}
-                                >
-                                    <h2
-                                        id="term"
-                                        className="float-left font-bold"
-                                    >
-                                        {item.Term}
-                                    </h2>
-
-                                    <br />
-
-                                    <p className="my-4">
-                                        {item.Definition}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </section>
-
-                <div className="flex w-full justify-center gap-4 p-4">
-                    <Button
-                        variant="danger" className="w-60"
-                        onClick={goBack}
-                    >
-                        No, go back
-                    </Button>
-
-                    <Button
-                        variant="ai" className="w-60"
-                        onClick={approveSet}
-                    >
-                        Looks good
-                    </Button>
-                </div>
-            </>
-        );
-    }
+    const generating = status === "awaiting";
+    const reviewing = status === "review";
+    const naming = status === "naming";
+    const count = `${set.length} ${set.length === 1 ? "card" : "cards"}`;
 
     return (
-        <>
-            <Title title="Generate" back="true" />
+        <SetCreationLayout
+            title="Generate with AI"
+            backTo="/add"
+            backLabel={naming ? "Back to review" : reviewing ? "Edit prompt" : "Back to Add a set"}
+            onBack={reviewing || naming ? goBack : undefined}
+        >
+            <section className="overflow-hidden rounded-2xl border-[3px] border-black bg-card font-rubik text-ink shadow-[0_4px_0_black]">
+                <header className="flex items-center justify-between gap-2 border-b-2 border-black bg-[#eee5ff] pl-5 sm:pl-7 night:bg-[#35284a]">
+                    <div className="py-5">
+                        <h2 className="text-xl font-bold sm:text-2xl">
+                            {naming ? "Name your set" : reviewing ? `Review ${count}` : "What are you studying?"}
+                        </h2>
+                        <p className="mt-1 text-sm sm:text-base">
+                            {naming && `Choose a title for your ${count} so you can find this set later.`}
+                            {reviewing && "Check the answers for accuracy. You can edit individual cards after saving."}
+                            {!naming && !reviewing && "Include a topic, difficulty level and how many cards you want."}
+                        </p>
+                    </div>
+                    <img src="/mascot.svg" alt="" className="w-1/3 max-w-44 shrink-0 self-end" />
+                </header>
 
-            <TextForm
-                onSubmit={handleTextForm}
-            >
-                <label htmlFor="prompt">
-                    <p>
-                        Describe the set you would like me to create
-                    </p>
-                </label>
-
-                <TextInput
-                    id="prompt"
-                    name="prompt"
-                    placeholder="Enter a prompt..."
-                    value={prompt}
-                    onChange={event =>
-                        setPrompt(event.target.value)
-                    }
-                />
-
-                {error && (
-                    <p
-                        role="alert"
-                        style={{
-                            color: "#e54848",
-                            fontSize: "16px"
-                        }}
+                {reviewing ? (
+                    <>
+                        <dl
+                            aria-label="Generated flashcards"
+                            tabIndex={0}
+                            className="max-h-[50dvh] divide-y divide-ink/20 overflow-y-auto bg-page focus-visible:-outline-offset-4"
+                        >
+                            {set.map(({ Term, Definition }, index) => (
+                                <div key={index} className="grid gap-1 px-5 py-4 [overflow-wrap:anywhere] sm:grid-cols-[2fr_3fr] sm:gap-5 sm:px-7">
+                                    <dt className="font-bold">{Term}</dt>
+                                    <dd>{Definition}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <div className="flex items-center justify-between gap-3 border-t-2 border-black p-5 sm:px-7">
+                            <button type="button" onClick={goBack} className="font-medium underline underline-offset-4">
+                                Edit prompt
+                            </button>
+                            <Button variant="ai" onClick={() => setStatus("naming")}>
+                                Name set
+                            </Button>
+                        </div>
+                    </>
+                ) : (
+                    <form
+                        key={naming ? "name" : "prompt"}
+                        onSubmit={naming ? nameSet : handleTextForm}
+                        className="p-5 sm:p-7"
                     >
-                        {error}
-                    </p>
+                        {naming ? (
+                            <>
+                                <label htmlFor="setName" className="text-lg font-bold">Set name</label>
+                                <input
+                                    className={fieldStyle}
+                                    id="setName"
+                                    name="setName"
+                                    placeholder="e.g. Spanish food vocabulary"
+                                    value={setName}
+                                    onChange={event => setSetName(event.target.value)}
+                                    maxLength={100}
+                                    disabled={isSaving}
+                                    required
+                                />
+                            </>
+                        ) : (
+                            <>
+                                <label htmlFor="prompt" className="text-lg font-bold">Your prompt</label>
+                                <textarea
+                                    className={fieldStyle}
+                                    id="prompt"
+                                    name="prompt"
+                                    placeholder="Create 20 beginner Spanish flashcards about food, with English translations."
+                                    value={prompt}
+                                    onChange={event => setPrompt(event.target.value)}
+                                    rows={4}
+                                    disabled={generating}
+                                    required
+                                />
+                            </>
+                        )}
+
+                        {error && (
+                            <p role="alert" className="mt-3 text-base font-medium text-red-800 night:text-red-300">
+                                {error}
+                            </p>
+                        )}
+
+                        <Button
+                            variant="ai"
+                            size="submit"
+                            type="submit"
+                            className="mt-5 mb-0 flex items-center justify-center gap-2 text-lg font-medium"
+                            disabled={naming ? isLoading || isSaving : generating || !prompt.trim()}
+                        >
+                            {(generating || isSaving) && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
+                            <span aria-live="polite">
+                                {naming
+                                    ? (isSaving ? "Saving…" : "Save set")
+                                    : (generating ? "Generating cards…" : "Generate cards")}
+                            </span>
+                        </Button>
+                    </form>
                 )}
-
-                <Button variant="ai" size="submit" type="submit">Generate!</Button>
-
-                <img
-                    className="absolute right-0 bottom-0 origin-bottom-right scale-50 max-[1001px]:scale-45"
-                    src="../../../mascot.svg"
-                />
-            </TextForm>
-        </>
+            </section>
+        </SetCreationLayout>
     );
 };
 

@@ -1,7 +1,7 @@
 import Button from '../components/Button';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from "react-router-dom";
-import Title from '../components/Title';
+import SetCreationLayout from '../components/SetCreationLayout';
 import { useAuth } from '../AuthContext';
 import editSet from '../functions/editSet';
 
@@ -165,94 +165,75 @@ const UploadPage = () => {
         return s;
     }
 
-    return (
-        <>
-            <Title title="Upload" back="true" />
+    const prompt = isDragging ? "Drop your file here" : selectedFile?.name || "Choose a file";
 
-            <div
-                data-dragging={isDragging}
-                className={`group mx-auto mt-6 min-h-[29rem] w-[min(30rem,92%)] rounded-[2rem] border-8 p-8 text-center text-white transition-colors max-sm:p-6 ${
-                    isDragging ? "border-brand bg-brand-pressed" : "border-black bg-brand-hover"
-                }`}
+    return (
+        <SetCreationLayout title="Upload a CSV" backTo="/add" backLabel="Back to Add a set">
+            <form
+                onSubmit={handleSubmit}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
+                className="overflow-hidden rounded-2xl border-[3px] border-black font-rubik text-ink shadow-[0_4px_0_black]"
             >
-                <div id="uploadtext">
-                    <h1 className="pb-4">
-                        Upload a CSV
-                    </h1>
-
-                    <h3>
-                        Use the following format: Term,Definition
-                        <br className="max-sm:hidden" />
-                        If a comma is used in a definition, surround
-                        <br className="max-sm:hidden" />
-                        the definition with quotation marks.
-                    </h3>
+                <div className="border-b-2 border-black bg-card p-5 sm:p-7">
+                    <h2 className="text-lg font-bold">File format</h2>
+                    <p className="mt-1 text-base">
+                        Use one card per line, with the term first and no header row.
+                        Put quotes around any field that contains a comma.
+                    </p>
+                    <pre className="mt-4 whitespace-pre-wrap rounded-xl bg-page p-4 text-sm [overflow-wrap:anywhere]">
+                        {'Mercury,Closest planet to the Sun\nMars,"A cold, rocky planet"'}
+                    </pre>
+                    <p className="mt-3 text-sm opacity-80">The file name becomes your set title.</p>
                 </div>
 
-                <form id="uploadform" onSubmit={handleSubmit}>
-                    <input
-                        id="fileupload"
-                        name="file"
-                        type="file"
-                        accept=".csv,.txt"
-                        ref={fileInputRef}
-                        disabled={isSaving}
-                        onChange={event => {
-                            selectFile(event.target.files[0]);
-                            event.target.value = "";
-                        }}
-                        hidden
-                    />
+                <input
+                    type="file"
+                    accept=".csv,.txt"
+                    ref={fileInputRef}
+                    disabled={isSaving}
+                    onChange={event => {
+                        selectFile(event.target.files[0]);
+                        event.target.value = "";
+                    }}
+                    hidden
+                />
 
-                    <button
-                        type="button"
-                        className="mt-6 flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/50 bg-white/8 p-4 font-rubik [overflow-wrap:anywhere] transition-colors hover:border-white hover:bg-white/20 group-data-[dragging=true]:border-white group-data-[dragging=true]:bg-white/20"
-                        disabled={isSaving}
-                        onClick={() => fileInputRef.current.click()}
-                    >
-                        <span className="text-[32px] leading-none">↑</span>
+                <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={() => fileInputRef.current.click()}
+                    data-dragging={isDragging}
+                    className="flex w-full flex-col items-center bg-[#def9ed] px-5 pt-2 pb-7 transition-colors hover:bg-[#c4f3df] focus-visible:-outline-offset-4 focus-visible:outline-current disabled:cursor-wait data-[dragging=true]:bg-[#adf0d1] night:bg-[#18382e] night:hover:bg-[#215040] night:data-[dragging=true]:bg-[#28684f]"
+                >
+                    <img src="/uploadIcon.svg" alt="" className="size-32 sm:size-40" />
+                    <strong aria-live="polite" className="max-w-full text-xl [overflow-wrap:anywhere] sm:text-2xl">
+                        {prompt}
+                    </strong>
+                    <span className="mt-1 text-sm opacity-80 sm:text-base">
+                        {selectedFile ? "Choose another file or drop one here to replace it." : "Or drag and drop a CSV or TXT file here."}
+                    </span>
+                </button>
 
-                        {isDragging ? (
-                            <strong>Drop your file here!</strong>
-                        ) : selectedFile ? (
-                            <>
-                                <strong>{selectedFile.name}</strong>
-                                <small className="text-[13px] opacity-80">Click or drop to replace</small>
-                            </>
-                        ) : (
-                            <>
-                                <strong>Drag and drop a file</strong>
-                                <small className="text-[13px] opacity-80">or click to browse</small>
-                            </>
-                        )}
-                    </button>
-
+                <div className="bg-[#def9ed] px-5 pb-5 sm:px-7 sm:pb-7 night:bg-[#18382e]">
                     {error && (
-                        <div className="mt-3 text-sm text-[#ffd4d4]" role="alert">
+                        <p className="mb-3 text-base font-medium text-red-800 night:text-red-300" role="alert">
                             {error}
-                        </div>
+                        </p>
                     )}
 
                     <Button
-                        id="uploaded"
-                        variant="neutral"
-                        size="upload"
-                        className="mt-4"
-                        disabled={
-                            !selectedFile ||
-                            isSaving ||
-                            isLoading
-                        }
                         type="submit"
+                        size="submit"
+                        className="my-0 text-lg font-medium"
+                        disabled={!selectedFile || isSaving || isLoading}
                     >
-                        {isSaving ? "Uploading..." : "Upload"}
+                        {isSaving ? "Uploading…" : "Upload"}
                     </Button>
-                </form>
-            </div>
-        </>
+                </div>
+            </form>
+        </SetCreationLayout>
     );
 };
 

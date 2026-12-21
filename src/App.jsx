@@ -7,6 +7,7 @@ import {
 import React from 'react';
 import MainLayout from './layouts/MainLayout';
 import HomePage from './pages/HomePage';
+import AddSetPage from './pages/AddSetPage';
 import LandingPage from './pages/LandingPage';
 import UploadPage from './pages/UploadPage';
 import CreateSetPage from './pages/CreateSetPage';
@@ -24,6 +25,7 @@ const router = createBrowserRouter(
         <Route path='/' element={<MainLayout />}>
             <Route index element={<HomePage />} />
             <Route path='/landing' element={<LandingPage />} />
+            <Route path='/add' element={<AddSetPage />} />
             <Route path='/upload' element={<UploadPage />} />
             <Route path='/create' element={<CreateSetPage />} />
             <Route path='/generate' element={<GeneratePage />} />
