@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import { useAuth } from "../AuthContext";
 import editSet from '../functions/editSet';
@@ -16,6 +16,7 @@ export function useFlashCardController(id, numLevels) {
 
     const [index, setIndex] = useState(0);
     const [flip, setFlip] = useState(false);
+    const [started, setStarted] = useState(false);
     const [completed, setCompleted] = useState(false);
     const [totalDone, setTotalDone] = useState(0);
 
@@ -28,7 +29,7 @@ export function useFlashCardController(id, numLevels) {
     const [isSaving, setIsSaving] = useState(false);
 
     const wrong = useRef(false);
-    const transitionRef = useRef(null);
+    const [revealedCard, setRevealedCard] = useState(null);
     const checkingRef = useRef(false);
     const sessionRef = useRef(0);
 
@@ -49,18 +50,105 @@ export function useFlashCardController(id, numLevels) {
         set.length > 0 &&
         totalDone >= interval;
 
+    // Find the next card that has not been mastered.
+    const fillLearningPool = useCallback((cards, targetSize) => {
+        const candidates = cards
+            .map((card, index) => index)
+            .filter(index =>
+                cards[index].Mastery < numLevels &&
+                !activePool.current.includes(index)
+            );
+
+        // Prioritize partially learned cards over unseen cards.
+        candidates.sort((a, b) =>
+            cards[b].Mastery - cards[a].Mastery
+        );
+
+        while (
+            activePool.current.length < targetSize &&
+            candidates.length > 0
+        ) {
+            activePool.current.push(candidates.shift());
+        }
+    }, [numLevels]);
+
+    const initializeLearningPool = useCallback((cards) => {
+        activePool.current = [];
+
+        expansionReached.current = new Set(
+            cards
+                .map((card, index) => index)
+                .filter(index =>
+                    cards[index].Mastery >= EXPANSION_MASTERY
+                )
+        );
+
+        fillLearningPool(cards, INITIAL_POOL_SIZE);
+    }, [fillLearningPool]);
+
+    function updateLearningPool(cards, previousIndex, previousMastery) {
+        const currentMastery = cards[previousIndex].Mastery;
+
+        // Remove fully mastered cards.
+        activePool.current = activePool.current.filter(
+            index => cards[index].Mastery < numLevels
+        );
+
+        // Replace retired cards to maintain the minimum pool size.
+        fillLearningPool(cards, INITIAL_POOL_SIZE);
+
+        // Introduce additional concepts when a card reaches
+        // sufficient mastery for the first time.
+        if (
+            previousMastery < EXPANSION_MASTERY &&
+            currentMastery >= EXPANSION_MASTERY &&
+            !expansionReached.current.has(previousIndex)
+        ) {
+            expansionReached.current.add(previousIndex);
+
+            fillLearningPool(
+                cards,
+                Math.min(
+                    MAX_POOL_SIZE,
+                    activePool.current.length +
+                    NEW_CARDS_PER_EXPANSION
+                )
+            );
+        }
+    }
+
+    const findNextIndex = useCallback((cards, startIndex) => {
+        if (cards.length === 0) return 0;
+
+        for (let i = 0; i < cards.length; i++) {
+            const candidate = (startIndex + i) % cards.length;
+
+            if (
+                activePool.current.includes(candidate) &&
+                cards[candidate].Mastery < numLevels
+            ) {
+                return candidate;
+            }
+        }
+
+        // Every card has been mastered.
+        return 0;
+    }, [numLevels]);
+
     // Load the flashcards and their display name.
     useEffect(() => {
         if (isLoading) return;
 
         let cancelled = false;
-        sessionRef.current++;
+        const session = ++sessionRef.current;
 
+        setStarted(false);
         setIsFetching(true);
         setError("");
         setSaveError("");
         setIsSaving(false);
         setSet([]);
+        setRevealedCard(null);
         setSetName("");
         setIndex(0);
         setTotalDone(0);
@@ -120,101 +208,26 @@ export function useFlashCardController(id, numLevels) {
 
         return () => {
             cancelled = true;
-            sessionRef.current++;
-
-            clearTimeout(transitionRef.current);
-            transitionRef.current = null;
+            sessionRef.current = session + 1;
         };
-    }, [id, user, isLoading, numLevels]);
+    }, [id, user, isLoading, initializeLearningPool, findNextIndex]);
 
-    // Find the next card that has not been mastered.
-    function fillLearningPool(cards, targetSize) {
-        const candidates = cards
-            .map((card, index) => index)
-            .filter(index =>
-                cards[index].Mastery < numLevels &&
-                !activePool.current.includes(index)
-            );
-
-        // Prioritize partially learned cards over unseen cards.
-        candidates.sort((a, b) =>
-            cards[b].Mastery - cards[a].Mastery
-        );
-
-        while (
-            activePool.current.length < targetSize &&
-            candidates.length > 0
-        ) {
-            activePool.current.push(candidates.shift());
-        }
+    function flipCard() {
+        if (!flip) setRevealedCard(set[index]);
+        setFlip(previous => !previous);
+        setCompleted(true);
     }
 
-    function initializeLearningPool(cards) {
-        activePool.current = [];
-
-        expansionReached.current = new Set(
-            cards
-                .map((card, index) => index)
-                .filter(index =>
-                    cards[index].Mastery >= EXPANSION_MASTERY
-                )
-        );
-
-        fillLearningPool(cards, INITIAL_POOL_SIZE);
-    }
-
-    function updateLearningPool(cards, previousIndex, previousMastery) {
-        const currentMastery = cards[previousIndex].Mastery;
-
-        // Remove fully mastered cards.
-        activePool.current = activePool.current.filter(
-            index => cards[index].Mastery < numLevels
-        );
-
-        // Replace retired cards to maintain the minimum pool size.
-        fillLearningPool(cards, INITIAL_POOL_SIZE);
-
-        // Introduce additional concepts when a card reaches
-        // sufficient mastery for the first time.
-        if (
-            previousMastery < EXPANSION_MASTERY &&
-            currentMastery >= EXPANSION_MASTERY &&
-            !expansionReached.current.has(previousIndex)
-        ) {
-            expansionReached.current.add(previousIndex);
-
-            fillLearningPool(
-                cards,
-                Math.min(
-                    MAX_POOL_SIZE,
-                    activePool.current.length +
-                    NEW_CARDS_PER_EXPANSION
-                )
-            );
-        }
-    }
-
-    function findNextIndex(cards, startIndex) {
-        if (cards.length === 0) return 0;
-
-        for (let i = 0; i < cards.length; i++) {
-            const candidate = (startIndex + i) % cards.length;
-
-            if (
-                activePool.current.includes(candidate) &&
-                cards[candidate].Mastery < numLevels
-            ) {
-                return candidate;
-            }
-        }
-
-        // Every card has been mastered.
-        return 0;
+    function continueRound() {
+        setTotalDone(0);
+        setFlip(false);
+        setCompleted(false);
     }
 
     // Keyboard controls.
     useEffect(() => {
         if (
+            !started ||
             isLoading ||
             isFetching ||
             !set[index] ||
@@ -233,7 +246,8 @@ export function useFlashCardController(id, numLevels) {
                 tag === 'input' ||
                 tag === 'textarea' ||
                 tag === 'select' ||
-                tag === 'button' ||
+                tag === 'a' ||
+                (tag === 'button' && document.activeElement.id !== 'cardcontainer') ||
                 document.activeElement?.isContentEditable
             ) {
                 return;
@@ -244,7 +258,7 @@ export function useFlashCardController(id, numLevels) {
                 event.metaKey ||
                 event.altKey ||
                 event.repeat ||
-                transitionRef.current !== null
+                event.key === "Tab" || event.key === "Escape"
             ) {
                 return;
             }
@@ -252,9 +266,7 @@ export function useFlashCardController(id, numLevels) {
             // Continue after a completed round.
             if (roundComplete) {
                 event.preventDefault();
-                setTotalDone(0);
-                setFlip(false);
-                setCompleted(false);
+                continueRound();
                 return;
             }
 
@@ -266,8 +278,7 @@ export function useFlashCardController(id, numLevels) {
                 case "ArrowDown":
                     event.preventDefault();
 
-                    setFlip(prev => !prev);
-                    setCompleted(true);
+                    flipCard();
                     break;
 
                 case "ArrowRight":
@@ -292,20 +303,7 @@ export function useFlashCardController(id, numLevels) {
                 handleKeyDown
             );
         };
-    }, [
-        index,
-        totalDone,
-        set,
-        flip,
-        completed,
-        interval,
-        roundComplete,
-        allDone,
-        wait,
-        showFeedback,
-        isLoading,
-        isFetching
-    ]);
+    });
 
     // Fisher-Yates shuffle.
     function shuffle(arr) {
@@ -322,8 +320,7 @@ export function useFlashCardController(id, numLevels) {
         if (
             !set[index] ||
             allDone ||
-            roundComplete ||
-            transitionRef.current !== null
+            roundComplete
         ) {
             return;
         }
@@ -353,48 +350,14 @@ export function useFlashCardController(id, numLevels) {
             (index + 1) % updatedSet.length
         );
 
-        // Determine which screen comes next.
-        const finishingRound = totalDone + 1 >= interval;
-
-        const finishingSet = updatedSet.every(
-            card => card.Mastery >= numLevels
-        );
-
-        const currentIsFlashcard = previousMastery < 2;
-
-        const nextIsFlashcard =
-            updatedSet[nextIndex].Mastery < 2;
-
-        // Only flip back when transitioning between flashcards.
-        const shouldFlipBack =
-            flip &&
-            currentIsFlashcard &&
-            nextIsFlashcard &&
-            !finishingRound &&
-            !finishingSet;
-
-        function advance() {
-            wrong.current = false;
-
-            setSet(updatedSet);
-            setIndex(nextIndex);
-            setTotalDone(prev => prev + 1);
-            setCompleted(false);
-            setFlip(false);
-
-            saveSetToStorage(updatedSet);
-        }
-
-        if (shouldFlipBack) {
-            setFlip(false);
-
-            transitionRef.current = setTimeout(() => {
-                transitionRef.current = null;
-                advance();
-            }, 50);
-        } else {
-            advance();
-        }
+        // The previous card stays on the back face until the next reveal.
+        wrong.current = false;
+        setSet(updatedSet);
+        setIndex(nextIndex);
+        setTotalDone(prev => prev + 1);
+        setCompleted(false);
+        setFlip(false);
+        saveSetToStorage(updatedSet);
     }
 
     function saveSetToStorage(newSet) {
@@ -437,9 +400,6 @@ export function useFlashCardController(id, numLevels) {
     }
 
     function restart() {
-        clearTimeout(transitionRef.current);
-        transitionRef.current = null;
-
         const resetSet = set.map(card => ({
             ...card,
             Mastery: 0
@@ -631,7 +591,7 @@ export function useFlashCardController(id, numLevels) {
             particleCount: 100,
             spread: 160,
             origin: { x: 0.5, y: 0.5 },
-            zIndex: -1,
+            zIndex: 50,
             disableForReducedMotion: true
         });
     }
@@ -641,10 +601,16 @@ export function useFlashCardController(id, numLevels) {
     }
 
     return {
+        started,
+        start: () => setStarted(true),
         set,
         setName,
         currentIndex: index,
         isFlipped: flip,
+        revealedCard,
+        flipCard,
+        completed,
+        continueRound,
         totalDone,
         interval,
         setWrong,

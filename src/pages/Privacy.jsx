@@ -1,28 +1,45 @@
-import React from "react";
-import Title from "../components/Title";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const PolicyHeading = ({ children }) => (
-    <h2 className="mt-8 mb-4 border-t border-card-hover pt-6 text-[22px] font-medium max-sm:text-xl">{children}</h2>
+    <h2 className="mt-7 mb-3 border-t border-black/10 pt-6 text-xl font-semibold night:border-white/20">{children}</h2>
 );
 
 const Paragraph = ({ children }) => (
-    <p className="mb-4 text-base leading-[1.7]">{children}</p>
+    <p className="mb-4 text-base leading-7 last:mb-0">{children}</p>
 );
 
 const PolicyList = ({ children }) => (
-    <ul className="mb-4 list-disc space-y-1.5 pl-6">{children}</ul>
+    <ul className="mb-4 list-disc space-y-2 pl-6 leading-7 marker:text-[#37986b]">{children}</ul>
 );
 
 const Privacy = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+
     return (
-        <>
-            <Title title="Privacy Policy" back="true" />
+        <main className="mx-auto max-w-3xl py-8">
+            <button
+                type="button"
+                onClick={() => navigate(location.key === 'default' ? '/' : -1)}
+                className="inline-flex items-center gap-2 opacity-75 hover:underline"
+            >
+                <ArrowLeft size={17} /> Back
+            </button>
 
-            <main className="mx-auto max-w-[850px] px-8 pt-8 pb-20 text-left font-rubik leading-[1.7] text-ink max-sm:px-6 max-sm:pt-6 max-sm:pb-12">
-                <p className="mb-6 text-sm opacity-60">
-                    Last updated: November 26, 2026
-                </p>
+            <header className="mt-5 mb-6 flex items-center gap-4">
+                <span className="rounded-2xl bg-mint p-3 text-[#287853]">
+                    <ShieldCheck size={26} aria-hidden="true" />
+                </span>
+                <div>
+                    <h1 className="text-2xl font-semibold sm:text-3xl">Privacy Policy</h1>
+                    <p className="mt-1 text-sm opacity-75">
+                        Last updated: <time dateTime="2026-11-26">November 26, 2026</time>
+                    </p>
+                </div>
+            </header>
 
+            <article className="rounded-2xl border border-[#d6dad5] bg-white p-5 shadow-deck sm:p-8 night:border-neutral-600 night:bg-neutral-900 night:shadow-deck-dark">
                 <Paragraph>
                     FastFlashcards is an independent educational website
                     that helps users create, generate, and study flashcards.
@@ -134,12 +151,6 @@ const Privacy = () => {
                     earlier.
                 </Paragraph>
 
-                <Paragraph>
-                    You may request access to or deletion of your account
-                    and associated information by contacting us at the
-                    email address below.
-                </Paragraph>
-
                 <PolicyHeading>Data Security</PolicyHeading>
 
                 <Paragraph>
@@ -156,8 +167,8 @@ const Privacy = () => {
                     evolves. Changes will be reflected on this page,
                     along with the updated revision date.
                 </Paragraph>
-            </main>
-        </>
+            </article>
+        </main>
     );
 };
 

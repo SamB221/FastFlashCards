@@ -1,11 +1,70 @@
 import Button from '../components/Button';
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import Title from '../components/Title';
+import StudyLayout from '../components/StudyLayout';
+import { Timer } from 'lucide-react';
 import MatchCard from '../components/MatchCard';
 import confetti from 'canvas-confetti';
 import { useAuth } from "../AuthContext";
 import editSet from '../functions/editSet';
+
+function buildBoard(cards) {
+    const initialNum = window.innerWidth <= 650 ? 8 : 16;
+
+    // Each term and definition shares a unique pair ID.
+    const shuffled = randomize(
+        cards.map((card, index) => ({
+            ...card,
+            pairId: index
+        }))
+    );
+
+    const termsAndDefs = [];
+
+    while (shuffled.length > 0) {
+        let currentBatch = [];
+
+        for (
+            let i = 0;
+            i < initialNum / 2 && shuffled.length > 0;
+            i++
+        ) {
+            const current = shuffled.pop();
+
+            currentBatch.push({
+                content: current.Term,
+                isTerm: true,
+                pairId: current.pairId
+            });
+
+            currentBatch.push({
+                content: current.Definition,
+                isTerm: false,
+                pairId: current.pairId
+            });
+        }
+
+        currentBatch = randomize(currentBatch);
+        termsAndDefs.push(...currentBatch);
+    }
+
+    return [termsAndDefs.slice(0, initialNum), termsAndDefs.slice(initialNum)];
+}
+
+function randomize(arr) {
+    const shuffled = [...arr];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] = [
+            shuffled[j],
+            shuffled[i]
+        ];
+    }
+
+    return shuffled;
+}
 
 const MatchPage = () => {
     const { user, isLoading } = useAuth();
@@ -57,6 +116,9 @@ const MatchPage = () => {
                 }
 
                 setOriginalSet(data.set);
+                const [board, remaining] = buildBoard(data.set);
+                setCurrentCards(board);
+                setRemainingCards(remaining);
                 setSetName(data.name);
             } catch (error) {
                 console.error("Unable to load set:", error);
@@ -106,13 +168,6 @@ const MatchPage = () => {
         currentCards.length
     ]);
 
-    // Initialize the game when a set is loaded.
-    useEffect(() => {
-        if (!set.length) return;
-
-        initializeGame(set);
-    }, [set]);
-
     // Save the record once after completing the game.
     useEffect(() => {
         if (
@@ -132,66 +187,6 @@ const MatchPage = () => {
             });
         }
     }, [finishedScreen, id, user, counter, isLoading, isFetching]);
-
-    function initializeGame(cards) {
-        const initialNum = window.innerWidth <= 650 ? 8 : 16;
-
-        // Each term and definition shares a unique pair ID.
-        const shuffled = randomize(
-            cards.map((card, index) => ({
-                ...card,
-                pairId: index
-            }))
-        );
-
-        const termsAndDefs = [];
-
-        while (shuffled.length > 0) {
-            let currentBatch = [];
-
-            for (
-                let i = 0;
-                i < initialNum / 2 && shuffled.length > 0;
-                i++
-            ) {
-                const current = shuffled.pop();
-
-                currentBatch.push({
-                    content: current.Term,
-                    isTerm: true,
-                    pairId: current.pairId
-                });
-
-                currentBatch.push({
-                    content: current.Definition,
-                    isTerm: false,
-                    pairId: current.pairId
-                });
-            }
-
-            currentBatch = randomize(currentBatch);
-            termsAndDefs.push(...currentBatch);
-        }
-
-        setCurrentCards(termsAndDefs.slice(0, initialNum));
-        setRemainingCards(termsAndDefs.slice(initialNum));
-        setSelectedCard(null);
-    }
-
-    function randomize(arr) {
-        const shuffled = [...arr];
-
-        for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-
-            [shuffled[i], shuffled[j]] = [
-                shuffled[j],
-                shuffled[i]
-            ];
-        }
-
-        return shuffled;
-    }
 
     function onClick(index) {
         const card = currentCards[index];
@@ -297,7 +292,7 @@ const MatchPage = () => {
             particleCount: 100,
             spread: 160,
             origin: { x: 0.5, y: 0.5 },
-            zIndex: -1,
+            zIndex: 50,
             disableForReducedMotion: true
         });
     }
@@ -314,77 +309,51 @@ const MatchPage = () => {
         setSelectedCard(null);
 
         // Reuse the loaded set rather than fetching it again.
-        initializeGame(set);
+        const [board, remaining] = buildBoard(set);
+        setCurrentCards(board);
+        setRemainingCards(remaining);
     }
 
     if (isLoading || isFetching) return null;
 
-    if (error || set.length === 0) {
-        return (
-            <>
-                <Title title={setName || "Match"} back="true" />
-
-                <p className="text-center text-ink">
-                    {error || "This set has no flashcards."}
-                </p>
-            </>
-        );
-    }
-
-    if (finishedScreen) {
-        return (
-            <>
-                <Title title={setName} back="true" />
-
-                <div className="mx-auto mt-12 w-4/5 rounded-[2rem] bg-card min-[1001px]:relative pb-8">
-                    <h1 className="text-center text-ink p-4">
-                        Great job! You finished in {counter.toFixed(1)} seconds
-                    </h1>
-
-                    <Button
-                        className="mx-auto mt-8 block w-80 max-w-full"
-                        aria-label="restart"
-                        type="button"
-                        onClick={reset}
-                    >
-                        Again!
-                    </Button>
-                </div>
-            </>
-        );
-    }
-
+    const matched = Math.round(progressBar * set.length);
     return (
-        <>
-            <Title title={setName} back="true" />
-
-            <section className="mx-auto w-[min(90%,1500px)] pt-1 pb-4 max-[651px]:w-[94%]">
-                <div className="mb-3 flex flex-col items-center gap-2 text-ink">
-                    <p className="text-[22px] font-medium tabular-nums">
-                        {counter.toFixed(1)}s
-                    </p>
-
-                    <progress
-                        className="progressBar h-1.5 w-full rounded-full"
-                        value={progressBar}
-                        max={1}
-                    />
-                </div>
-
-                <div className="grid auto-rows-[clamp(75px,calc((100dvh-285px)/4),132px)] grid-cols-4 gap-2.5 max-[651px]:auto-rows-[clamp(70px,calc((100dvh-250px)/4),110px)] max-[651px]:grid-cols-2 max-[651px]:gap-2">
+        <StudyLayout
+            name={setName || "Match"}
+            mode="Match"
+            progress={progressBar}
+            status={!error && set.length > 0 && (
+                <>
+                    <span aria-live="polite">{matched} of {set.length} pairs matched</span>
+                    <span className="flex items-center gap-2 font-medium tabular-nums">
+                        <Timer size={18} /> {counter.toFixed(1)}s
+                    </span>
+                </>
+            )}
+        >
+            {error || !set.length ? (
+                <p role="alert" className="mt-6">{error || "This set has no flashcards."}</p>
+            ) : finishedScreen ? (
+                <section className="masterStage mx-auto mt-8 max-w-xl rounded-2xl border-[1.5px] border-[#333] bg-[#dce9fd] p-8 text-center text-[#262626] shadow-mode">
+                    <h2 className="text-2xl font-semibold">All pairs matched!</h2>
+                    <p className="mt-2 mb-6 text-lg">You finished in {counter.toFixed(1)} seconds.</p>
+                    <Button variant="mint" size="action" onClick={reset}>Play again</Button>
+                </section>
+            ) : (
+                <section aria-label="Match terms with definitions" className="mt-5 grid auto-rows-[clamp(76px,calc((100dvh-355px)/4),132px)] grid-cols-4 gap-x-3 gap-y-4 max-[651px]:grid-cols-2 max-[651px]:gap-x-2">
                     {currentCards.map((card, index) => (
                         <MatchCard
-                            key={index}
+                            key={card ? `${card.pairId}-${card.isTerm}` : `empty-${index}`}
                             id={index}
-                            content={card ? card.content : null}
-                            isTerm={card ? card.isTerm : null}
+                            content={card?.content}
+                            isTerm={card?.isTerm}
                             isSelected={selectedCard === index}
                             onClick={() => onClick(index)}
                         />
                     ))}
-                </div>
-            </section>
-        </>
+                </section>
+            )}
+        </StudyLayout>
     );
 };
 

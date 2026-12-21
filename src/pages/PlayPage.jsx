@@ -1,152 +1,144 @@
-import Button from '../components/Button';
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import FlashCard from '../components/FlashCard';
-import Title from '../components/Title';
-import { FaRandom } from 'react-icons/fa';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Shuffle } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { useAuth } from "../AuthContext";
+import FlashCard from '../components/FlashCard';
+import { useAuth } from '../AuthContext';
 import editSet from '../functions/editSet';
 
-const PlayPage = () => {
+export default function PlayPage() {
     const { user, isLoading } = useAuth();
     const { id } = useParams();
-    const [setName, setSetName] = useState("");
+    if (isLoading) return null;
+    return <Review key={JSON.stringify([id, user?.uid])} id={id} user={user} />;
+}
+
+function Review({ id, user }) {
+    const [name, setName] = useState('');
+    const [cards, setCards] = useState(null);
+    const [error, setError] = useState('');
     const [flip, setFlip] = useState(false);
-    const [flipCount, setFlipCount] = useState(0);
+    // Keep the outgoing answer on the back while the next term rotates into view.
+    const [revealedDefinition, setRevealedDefinition] = useState('');
     const [index, setIndex] = useState(0);
-    const [totalDone, setTotalDone] = useState(0);
-    const [set, setOriginalSet] = useState([]);
+    const progress = useRef({ moves: 0, flips: 0 });
+    const total = cards?.length ?? 0;
 
-    const fetchSet = async () => {
-        const data = await editSet.getSetData(id, user);
+    useEffect(() => {
+        let cancelled = false;
+        editSet.getSetData(id, user).then(data => {
+            if (cancelled) return;
+            if (!data) {
+                setError('Set not found.');
+                return;
+            }
+            setName(data.name);
+            setCards(data.set);
+        }).catch(() => {
+            if (!cancelled) setError('Unable to load this set.');
+        });
+        return () => { cancelled = true; };
+    }, [id, user]);
 
-        if (data) {
-            setOriginalSet(data.set);
-            setSetName(data.name);
-        }
-    };
-
-    function randomize(arr) {
-        const shuffled = [...arr];
+    function shuffle() {
+        const shuffled = [...cards];
         for (let i = shuffled.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
         }
-        return shuffled;
-    }
-
-    function shuffleHelper() {
-        if (flip) setFlip(false);
+        progress.current = { moves: 0, flips: 0 };
+        setCards(shuffled);
         setIndex(0);
-
-        const shuffled = randomize(set);
-        setOriginalSet(shuffled);
+        setFlip(false);
     }
 
-    function switchRight() {
-        if (
-            index === set.length - 1 &&
-            totalDone >= set.length - 1 &&
-            flipCount >= Math.ceil(set.length / 2)
-        ) {
-            triggerConfetti();
-            setFlipCount(0);
-            setTotalDone(0);
-        } else {
-            setTotalDone(prev => prev + 1);
+    const flipCard = useCallback(() => {
+        if (!flip) {
+            progress.current.flips++;
+            setRevealedDefinition(cards[index].Definition);
         }
+        setFlip(!flip);
+    }, [flip, cards, index]);
 
-        setIndex((index + 1) % set.length);
-    }
-
-    function switchLeft() {
-        if (flip) setFlip(false);
-        if (index > 0) setIndex(index - 1);
-        else setIndex(set.length - 1);
-        setTotalDone(totalDone + 1);
-    }
-
-    const triggerConfetti = () => {
-        confetti({
-            particleCount: 100,
-            spread: 160,
-            origin: { x: 0.5, y: 0.5 },
-            zIndex: -1,
-            duration: 200,
-            disableForReducedMotion: true
-        });
-    }
+    const move = useCallback(direction => {
+        const { moves, flips } = progress.current;
+        if (direction === 1 && index === total - 1 && moves >= total - 1 && flips >= Math.ceil(total / 2)) {
+            confetti({ particleCount: 100, spread: 160, origin: { x: 0.5, y: 0.5 }, disableForReducedMotion: true });
+            progress.current = { moves: 0, flips: 0 };
+        } else {
+            progress.current.moves++;
+        }
+        setFlip(false);
+        setIndex(current => (current + direction + total) % total);
+    }, [index, total]);
 
     useEffect(() => {
-        if (isLoading) return;
+        if (!total) return;
+        function handleKey(event) {
+            if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.target.closest('nav, input, textarea, select, [contenteditable]')) return;
+            if (event.key === ' ' && event.target.closest('button, a')) return;
 
-        const fetchSet = async () => {
-            const data = await editSet.getSetData(id, user);
-
-            console.log("Loaded flashcard set:", data);
-
-            if (data) {
-                setOriginalSet(data.set);
-                setSetName(data.name);
+            switch (event.key) {
+                case 'ArrowLeft': move(-1); break;
+                case 'ArrowRight': move(1); break;
+                case ' ':
+                case 'ArrowUp':
+                case 'ArrowDown':
+                    if (!event.repeat) flipCard();
+                    break;
+                default: return;
             }
-        };
-
-        fetchSet().catch(console.error);
-    }, [id, user, isLoading]);
-
-    useEffect(() => {
-        const handleKeyDown = (event) => {
             event.preventDefault();
-            if (event.key === " " || event.key === "ArrowUp" || event.key === "ArrowDown") {
-                if (!flip) {
-                    setFlipCount(prev => prev + 1);
-                }
-
-                setFlip(!flip);
-            } else if (event.key === "ArrowLeft") {
-                if (flip) {
-                    setFlip(false)
-                    setTimeout(switchLeft, 50); // Without delay when flipping, people could cheat!
-                } else {
-                    switchLeft();
-                }
-            } else if (event.key === "ArrowRight") {
-                if (flip) {
-                    setFlip(false);
-                    setTimeout(switchRight, 50); // Without delay when flipping, people could cheat!
-                } else {
-                    switchRight();
-                }
-            }
-        };
-
-        document.addEventListener("keydown", handleKeyDown);
-
-        return () => {
-            document.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [flip, index, set, totalDone, flipCount]);
-
-    if (set.length == 0) {
-        return (
-            <></>
-        );
-    }
+        }
+        document.addEventListener('keydown', handleKey);
+        return () => document.removeEventListener('keydown', handleKey);
+    }, [total, move, flipCard]);
 
     return (
-        <>
-            <Title title={setName} back="true" />
-            <div className="flex w-full items-center justify-center gap-4 text-ink">
-                <p id="cardnumber">{index + 1 + " out of " + set.length}</p>
-                <Button onClick={shuffleHelper}>
-                    Shuffle
-                    <FaRandom className="ml-4 inline text-lg mr-1" />
-                </Button>
-            </div>
-            <FlashCard term={set[index].Term} definition={set[index].Definition} flip={flip} />
-        </>
+        <main className="mx-auto max-w-3xl pt-8">
+            <Link to={error ? '/' : `/set/${encodeURIComponent(id)}`} className="inline-flex items-center gap-2 opacity-75 hover:underline">
+                <ArrowLeft size={17} /> {error ? 'Your sets' : 'Back to set'}
+            </Link>
+            {error && <p role="alert" className="mt-5 text-base">{error}</p>}
+            {cards && (
+                <header className="mt-5 flex items-center justify-between gap-4">
+                    <h1 className="min-w-0 text-2xl font-semibold [overflow-wrap:anywhere] sm:text-3xl">{name}</h1>
+                    <button
+                        onClick={shuffle}
+                        disabled={total < 2}
+                        className="flex shrink-0 items-center gap-2 rounded-xl border border-current px-3 py-2.5 hover:bg-card disabled:opacity-50"
+                    >
+                        <Shuffle size={17} /> Shuffle
+                    </button>
+                </header>
+            )}
+            {cards && !total && <p className="mt-6 text-base">This set has no cards yet.</p>}
+            {total > 0 && (
+                <>
+                    <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#e5eae3] night:bg-neutral-700" aria-hidden="true">
+                        <div className="h-full rounded-full bg-[#3ca774]" style={{ width: `${(index + 1) / total * 100}%` }} />
+                    </div>
+                    <FlashCard
+                        term={cards[index].Term}
+                        definition={revealedDefinition}
+                        flip={flip}
+                        onFlip={flipCard}
+                    />
+                    <div className="mt-10 flex items-center justify-between gap-2">
+                        <button onClick={() => move(-1)} aria-label="Previous card" className="flex items-center gap-2 rounded-xl border border-current p-3 hover:bg-card">
+                            <ArrowLeft size={20} /><span className="hidden sm:inline">Previous</span>
+                        </button>
+                        <span aria-live="polite" className="font-medium tabular-nums">Card {index + 1} of {total}</span>
+                        <button onClick={() => move(1)} aria-label="Next card" className="flex items-center gap-2 rounded-xl border border-[#333] bg-[#c0ead3] p-3 text-[#262626] hover:bg-[#a4dfbe]">
+                            <span className="hidden sm:inline">Next</span><ArrowRight size={20} />
+                        </button>
+                    </div>
+                    <p className="mt-6 hidden text-center text-sm opacity-70 sm:block">
+                        Space or ↑/↓ to flip, ← and → to change cards
+                    </p>
+                </>
+            )}
+        </main>
     );
-};
-
-export default PlayPage;
+}
