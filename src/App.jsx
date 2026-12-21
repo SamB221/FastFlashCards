@@ -18,6 +18,7 @@ import EditPage from './pages/CreateSetPage';
 import PlayPage from './pages/PlayPage';
 import MasterPage from './pages/MasterPage';
 import MatchPage from './pages/MatchPage';
+import SupportPage from './pages/SupportPage';
 import Privacy from './pages/Privacy';
 
 const router = createBrowserRouter(
@@ -29,6 +30,7 @@ const router = createBrowserRouter(
             <Route path='/upload' element={<UploadPage />} />
             <Route path='/create' element={<CreateSetPage />} />
             <Route path='/generate' element={<GeneratePage />} />
+            <Route path='/support' element={<SupportPage />} />
             <Route path='/privacy' element={<Privacy />} />
             <Route path='/set/:id' element={<SetPage />} />
             <Route path='/set/:id/edit' element={<EditPage />} />

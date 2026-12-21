@@ -56,6 +56,7 @@ const NavBar = () => {
             <div className="flex items-center justify-end gap-1 sm:gap-2">
                 <LibraryMenu label="Settings" icon={<Settings size={22} />}>
                     <button onClick={darkLightSwitcher}>{dark ? 'Light mode' : 'Dark mode'}</button>
+                    <NavLink to="/support">Buy me a coffee</NavLink>
                     <NavLink to="/privacy">Privacy policy</NavLink>
                 </LibraryMenu>
 

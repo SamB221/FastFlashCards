@@ -3,7 +3,7 @@ import NavBar from '../components/NavBar';
 
 export default function MainLayout() {
     const { pathname } = useLocation();
-    const library = ['/', '/landing', '/add', '/create', '/upload', '/generate', '/privacy'].includes(pathname.replace(/\/$/, '') || '/');
+    const library = ['/', '/landing', '/add', '/create', '/upload', '/generate', '/privacy', '/support'].includes(pathname.replace(/\/$/, '') || '/');
     const set = useMatch('/set/:id/*');
 
     return (
