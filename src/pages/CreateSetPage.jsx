@@ -1,3 +1,4 @@
+import Button from '../components/Button';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Title from '../components/Title';
@@ -27,7 +28,7 @@ const CreateSetPage = () => {
         setErrorMessage(message);
 
         if (modalRef.current) {
-            modalRef.current.style.display = "block";
+            modalRef.current.showModal();
         }
     }
 
@@ -98,24 +99,7 @@ const CreateSetPage = () => {
         };
     }, [id, user, isLoading, isEdit, navigate]);
 
-    // Modal and scrolling logic.
     useEffect(() => {
-        const modal = modalRef.current;
-        const span = document.getElementsByClassName("close")[0];
-
-        const handleClose = () => {
-            if (modal) modal.style.display = "none";
-        };
-
-        const handleOutsideClick = (event) => {
-            if (modal && event.target === modal) {
-                modal.style.display = "none";
-            }
-        };
-
-        span?.addEventListener("click", handleClose);
-        window.addEventListener("click", handleOutsideClick);
-
         if (elementsAddedRef.current) {
             window.scrollTo({
                 top: document.body.scrollHeight,
@@ -124,11 +108,6 @@ const CreateSetPage = () => {
 
             elementsAddedRef.current = false;
         }
-
-        return () => {
-            span?.removeEventListener("click", handleClose);
-            window.removeEventListener("click", handleOutsideClick);
-        };
     }, [cards]);
 
     const handleSubmit = async (event) => {
@@ -246,18 +225,27 @@ const CreateSetPage = () => {
 
     return (
         <>
-            <div ref={modalRef} className="modal">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <span className="close">&times;</span>
-                        <h1>Can't save set</h1>
-                    </div>
-
-                    <div className="modal-body">
-                        <h2>{errorMessage}</h2>
-                    </div>
+            <dialog
+                ref={modalRef}
+                aria-labelledby="error-title"
+                className="m-auto w-4/5 rounded-[2rem] bg-page text-ink shadow-xl backdrop:bg-black/40 motion-safe:open:animate-[animatetop_0.4s]"
+                onClick={event => {
+                    if (event.target === event.currentTarget) event.currentTarget.close();
+                }}
+            >
+                <div className="bg-[#f00] px-8 py-4 text-white">
+                    <button
+                        type="button"
+                        aria-label="Close"
+                        className="float-right text-[28px] font-bold hover:text-black"
+                        onClick={() => modalRef.current.close()}
+                    >
+                        &times;
+                    </button>
+                    <h1 id="error-title">Can't save set</h1>
                 </div>
-            </div>
+                <h2 className="p-8">{errorMessage}</h2>
+            </dialog>
 
             <Title
                 title={isEdit ? "Edit " + setName : "Create Set"}
@@ -266,11 +254,11 @@ const CreateSetPage = () => {
 
             {editLoaded && !isLoading ? (
                 <>
-                    <div id="setBuildingBox">
+                    <div className="px-20 pt-4 pb-[100px] text-ink max-sm:px-6">
                         <input
                             type="text"
                             autoComplete="off"
-                            className="textInput2"
+                            className="my-2 w-full border-b-4 border-ink px-2.5 py-1.5"
                             id="setName"
                             name="firstname"
                             value={setName}
@@ -302,11 +290,11 @@ const CreateSetPage = () => {
                             ))}
 
                             <form
-                                className="cardBuilder"
+                                className="mt-8 flex flex-col justify-evenly rounded-[2rem] bg-card"
                                 onClick={addCard}
                             >
-                                <div className="smallerBox">
-                                    <h1 className="centerText noSelect">
+                                <div className="m-8">
+                                    <h1 className="text-center text-ink select-none">
                                         +
                                     </h1>
                                 </div>
@@ -314,43 +302,43 @@ const CreateSetPage = () => {
                         </div>
                     </div>
 
-                    <div className="setActionBar">
-                        <div className="setActionsLeft">
+                    <div className="pointer-events-none fixed inset-x-5 bottom-5 z-10 flex items-center justify-between gap-3 max-[601px]:inset-x-2.5 max-[601px]:bottom-2.5 max-[601px]:gap-2">
+                        <div className="flex items-center gap-2.5 max-[601px]:gap-1.5">
                             {isEdit && (
                                 <>
-                                    <button
-                                        className="redBtn"
+                                    <Button
+                                        size="toolbar" variant="danger"
                                         type="button"
                                         onClick={handleDelete}
                                         disabled={isSaving}
                                     >
                                         Delete Set
-                                    </button>
+                                    </Button>
 
-                                    <button
-                                        className="grnBtn"
+                                    <Button
+                                        size="toolbar"
                                         type="button"
                                         onClick={handleExport}
                                         disabled={isSaving}
                                     >
                                         Export CSV
-                                    </button>
+                                    </Button>
                                 </>
                             )}
                         </div>
 
-                        <button
-                            className="grnBtn"
+                        <Button
+                            size="toolbar"
                             type="button"
                             onClick={handleSubmit}
                             disabled={isSaving}
                         >
                             {isSaving ? "Saving..." : isEdit ? "Save Changes" : "Done"}
-                        </button>
+                        </Button>
                     </div>
                 </>
             ) : (
-                <p className="centerText">Loading...</p>
+                <p className="text-center text-ink">Loading...</p>
             )}
         </>
     );

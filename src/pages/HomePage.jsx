@@ -1,3 +1,4 @@
+import Button from '../components/Button';
 import React from 'react';
 import HomeCards from '../components/HomeCards';
 import { useNavigate } from "react-router-dom";
@@ -18,12 +19,12 @@ const HomePage = () => {
 
             <HomeCards />
 
-            <button
-                className="lowerRight grnBtn"
+            <Button
+                className="fixed right-12 h-16 px-8 max-sm:right-4 max-sm:px-5 bottom-20 shadow-sm sm:bottom-14"
                 onClick={() => navigate("/landing")}
             >
                 Add a set
-            </button>
+            </Button>
             <GuestNotice />
         </>
     );

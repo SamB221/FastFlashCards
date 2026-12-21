@@ -1,3 +1,4 @@
+import Button from '../components/Button';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import FlashCard from '../components/FlashCard';
@@ -136,12 +137,12 @@ const PlayPage = () => {
     return (
         <>
             <Title title={setName} back="true" />
-            <div id="cardinfo">
+            <div className="flex w-full items-center justify-center gap-4 text-ink">
                 <p id="cardnumber">{index + 1 + " out of " + set.length}</p>
-                <form className="grnBtn" onClick={shuffleHelper}>
-                    <input type="button" value="Shuffle" />
-                    <FaRandom id="ricon" className="inline text-lg mr-1" />
-                </form>
+                <Button onClick={shuffleHelper}>
+                    Shuffle
+                    <FaRandom className="ml-4 inline text-lg mr-1" />
+                </Button>
             </div>
             <FlashCard term={set[index].Term} definition={set[index].Definition} flip={flip} />
         </>

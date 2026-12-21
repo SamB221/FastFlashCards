@@ -1,91 +1,103 @@
 import React from "react";
 import Title from "../components/Title";
 
+const PolicyHeading = ({ children }) => (
+    <h2 className="mt-8 mb-4 border-t border-card-hover pt-6 text-[22px] font-medium max-sm:text-xl">{children}</h2>
+);
+
+const Paragraph = ({ children }) => (
+    <p className="mb-4 text-base leading-[1.7]">{children}</p>
+);
+
+const PolicyList = ({ children }) => (
+    <ul className="mb-4 list-disc space-y-1.5 pl-6">{children}</ul>
+);
+
 const Privacy = () => {
     return (
         <>
             <Title title="Privacy Policy" back="true" />
 
-            <main className="privacyPage">
-                <p className="privacyDate">
+            <main className="mx-auto max-w-[850px] px-8 pt-8 pb-20 text-left font-rubik leading-[1.7] text-ink max-sm:px-6 max-sm:pt-6 max-sm:pb-12">
+                <p className="mb-6 text-sm opacity-60">
                     Last updated: November 26, 2026
                 </p>
 
-                <p>
+                <Paragraph>
                     FastFlashcards is an independent educational website
                     that helps users create, generate, and study flashcards.
                     This policy explains what information we collect and
                     how we use it.
-                </p>
+                </Paragraph>
 
-                <h2>Information We Collect</h2>
+                <PolicyHeading>Information We Collect</PolicyHeading>
 
-                <p>
+                <Paragraph>
                     When you sign in with Google, FastFlashcards receives
                     basic account information, including your name, email
                     address, profile picture, and a unique account identifier.
                     This information is used to authenticate your account
                     and associate your saved flashcards with it.
-                </p>
+                </Paragraph>
 
-                <p>
+                <Paragraph>
                     We also store flashcard sets and associated study data
                     that you save to your account.
-                </p>
+                </Paragraph>
 
-                <p>
+                <Paragraph>
                     FastFlashcards does not access your Google Drive,
                     Gmail, contacts, or other unrelated Google account data.
-                </p>
+                </Paragraph>
 
-                <h2>How We Use Your Information</h2>
+                <PolicyHeading>How We Use Your Information</PolicyHeading>
 
-                <p>
+                <Paragraph>
                     We use your information to provide and maintain
                     FastFlashcards, including:
-                </p>
+                </Paragraph>
 
-                <ul>
+                <PolicyList>
                     <li>Authenticating and managing your account.</li>
                     <li>Saving and retrieving your flashcard sets.</li>
                     <li>Remembering your website preferences.</li>
                     <li>Maintaining and improving website functionality.</li>
-                </ul>
+                </PolicyList>
 
-                <p>
+                <Paragraph>
                     We do not sell your personal information or use your
                     Google account information for advertising.
-                </p>
+                </Paragraph>
 
-                <h2>AI-Generated Flashcards</h2>
+                <PolicyHeading>AI-Generated Flashcards</PolicyHeading>
 
-                <p>
+                <Paragraph>
                     When you use the AI flashcard generation feature,
                     your submitted prompt is sent to OpenAI to generate
                     flashcard content.
-                </p>
+                </Paragraph>
 
-                <p>
+                <Paragraph>
                     Submitted prompts and generated content may be retained
                     or used by OpenAI to improve its models, depending on
                     applicable data-sharing settings.
-                </p>
+                </Paragraph>
 
-                <p>
+                <Paragraph>
                     Your Google account information is not intentionally
                     included in these requests. Please avoid submitting
                     sensitive, confidential, or personally identifiable
                     information through the AI generation feature.
-                </p>
+                </Paragraph>
 
-                <h2>Third-Party Services</h2>
+                <PolicyHeading>Third-Party Services</PolicyHeading>
 
-                <p>
+                <Paragraph>
                     FastFlashcards relies on the following third-party
                     services to operate:
-                </p>
+                </Paragraph>
 
-                <ul>
+                <PolicyList>
                     <li>
                         <strong>Google Firebase:</strong> Authentication
                         and database storage.
@@ -98,52 +110,52 @@ const Privacy = () => {
                         <strong>Netlify:</strong> Website hosting and
                         backend functionality.
                     </li>
-                </ul>
+                </PolicyList>
 
-                <p>
+                <Paragraph>
                     These services process information necessary to provide
                     their respective functionality and are subject to
                     their own privacy policies.
-                </p>
+                </Paragraph>
 
-                <h2>Browser Storage</h2>
+                <PolicyHeading>Browser Storage</PolicyHeading>
 
-                <p>
+                <Paragraph>
                     FastFlashcards uses browser storage to remember
                     preferences, such as your selected website theme,
                     and to maintain your authentication session.
-                </p>
+                </Paragraph>
 
-                <h2>Data Retention and Deletion</h2>
+                <PolicyHeading>Data Retention and Deletion</PolicyHeading>
 
-                <p>
+                <Paragraph>
                     Account information and saved flashcards are retained
                     while your account remains active, unless deleted
                     earlier.
-                </p>
+                </Paragraph>
 
-                <p>
+                <Paragraph>
                     You may request access to or deletion of your account
                     and associated information by contacting us at the
                     email address below.
-                </p>
+                </Paragraph>
 
-                <h2>Data Security</h2>
+                <PolicyHeading>Data Security</PolicyHeading>
 
-                <p>
+                <Paragraph>
                     FastFlashcards uses authentication and access controls
                     intended to protect your account and stored information.
                     However, no method of electronic storage or transmission
                     can be guaranteed to be completely secure.
-                </p>
+                </Paragraph>
 
-                <h2>Changes to This Policy</h2>
+                <PolicyHeading>Changes to This Policy</PolicyHeading>
 
-                <p>
+                <Paragraph>
                     This privacy policy may be updated as FastFlashcards
                     evolves. Changes will be reflected on this page,
                     along with the updated revision date.
-                </p>
+                </Paragraph>
             </main>
         </>
     );

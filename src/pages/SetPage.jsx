@@ -1,3 +1,4 @@
+import Button from '../components/Button';
 import React, { useState, useEffect } from 'react';
 import SetCards from '../components/SetCards';
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -53,7 +54,7 @@ const SetPage = () => {
 
     if (error) {
         return (
-            <p className="centerText">{error}</p>
+            <p className="text-center text-ink">{error}</p>
         );
     }
 
@@ -65,19 +66,19 @@ const SetPage = () => {
 
             <SetCards setname={id} animate={true}/>
 
-            <button
-                className="redBtn lowerLeft"
+            <Button
+                variant="danger" className="fixed bottom-12 left-[min(3rem,4vw)] h-16 w-40 max-sm:w-32"
                 onClick={() => navigate("edit")}
             >
                 Edit
-            </button>
+            </Button>
 
-            <div className="dropUp alwaysWhite">
-                <button className="dropBtn grnBtn alwaysWhite">
+            <div className="group fixed right-[min(3rem,4vw)] bottom-12 h-16 w-36 text-white">
+                <Button className="w-full group-hover:rounded-t-none group-focus-within:rounded-t-none">
                     Start
-                </button>
+                </Button>
 
-                <div className="dropupContent">
+                <div className="absolute bottom-[50px] z-10 hidden w-full bg-nav group-hover:block group-focus-within:block [&_a]:block [&_a]:px-4 [&_a]:py-3 [&_a:hover]:bg-brand">
                     <Link to="match">Match</Link>
                     <Link to="master">Master</Link>
                     <Link to="basic">Basic</Link>

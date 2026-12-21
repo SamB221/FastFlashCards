@@ -1,3 +1,5 @@
+import { TextForm, TextInput } from '../components/TextForm';
+import Button from '../components/Button';
 import React, { useEffect, useMemo } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import FlashCard from '../components/FlashCard';
@@ -119,8 +121,8 @@ const MasterPage = () => {
     // Consistent progress indicator across mastery stages.
     function renderProgress() {
         return (
-            <div id="cardinfo">
-                <p id="cardnumber" className="centerText">
+            <div className="flex w-full items-center justify-center gap-4 text-ink">
+                <p id="cardnumber" className="text-center text-ink">
                     {totalDone + 1} out of {interval}
                 </p>
             </div>
@@ -133,7 +135,7 @@ const MasterPage = () => {
             <button
                 key={index}
                 id={`option${index}`}
-                className="smallCard"
+                className="flex h-72 w-2/5 items-center justify-center border-2 bg-card text-ink hover:bg-card-hover"
                 type="button"
                 onClick={event => {
                     testRadio(
@@ -146,7 +148,7 @@ const MasterPage = () => {
                     event.currentTarget.blur();
                 }}
             >
-                <h1 id="smallcardtext">{choice}</h1>
+                <h1 className="max-h-full overflow-auto p-3 text-center text-2xl [overflow-wrap:anywhere]">{choice}</h1>
             </button>
         );
     }
@@ -155,14 +157,14 @@ const MasterPage = () => {
     function renderSummary(finished) {
         return (
             <>
-                <h1 className="centerText continue">
+                <h1 className="text-center text-ink">
                     {finished
                         ? "Great job, you're all done!"
                         : "Great job, press any button to continue"}
                 </h1>
 
                 {saveError && (
-                    <p className="centerText" role="alert">
+                    <p className="text-center text-ink" role="alert">
                         {saveError}
                     </p>
                 )}
@@ -174,14 +176,14 @@ const MasterPage = () => {
                 )}
 
                 {finished && (
-                    <button
-                        className="lowerRight grnBtn"
+                    <Button
+                        className="fixed right-12 h-16 px-8 max-sm:right-4 max-sm:px-5 bottom-12"
                         aria-label="Restart"
                         type="button"
                         onClick={restart}
                     >
                         Click to restart!
-                    </button>
+                    </Button>
                 )}
             </>
         );
@@ -191,7 +193,7 @@ const MasterPage = () => {
     function renderContent() {
         if (error) {
             return (
-                <p className="centerText" role="alert">
+                <p className="text-center text-ink" role="alert">
                     {error}
                 </p>
             );
@@ -199,7 +201,7 @@ const MasterPage = () => {
 
         if (set.length === 0) {
             return (
-                <p className="centerText">
+                <p className="text-center text-ink">
                     This set has no flashcards.
                 </p>
             );
@@ -212,42 +214,41 @@ const MasterPage = () => {
         // AI answer feedback.
         if (showFeedback.length > 0 && currentCard) {
             return (
-                <div className="feedbackBox">
-                    <h1 className="centerText pad1">
+                <div className="mx-auto mt-12 w-4/5 rounded-[2rem] bg-card min-[1001px]:relative">
+                    <h1 className="text-center text-ink p-4">
                         Your answer was marked as correct by AI
                     </h1>
 
-                    <p className="centerText">
+                    <p className="text-center text-ink">
                         {"The exact answer was: " +
                             currentCard.Definition}
                     </p>
 
-                    <p className="centerText">
+                    <p className="text-center text-ink">
                         {"You answered: " + showFeedback}
                     </p>
 
-                    <div className="dualButtons pad5">
-                        <button
-                            className="centerLeftButton redBtn"
+                    <div className="mx-auto flex w-full max-w-[30rem] flex-col gap-4 p-20 max-sm:p-6">
+                        <Button
+                            variant="danger"
                             aria-label="Mark as wrong"
                             type="button"
                             onClick={nextFalse}
                         >
                             No, I was wrong...
-                        </button>
+                        </Button>
 
-                        <button
-                            className="centerRightButton grnBtn"
+                        <Button
                             aria-label="Continue"
                             type="button"
                             onClick={nextTrue}
                         >
                             Great! Next card
-                        </button>
+                        </Button>
                     </div>
 
                     <img
-                        id="mascot"
+                        className="absolute right-0 bottom-0 origin-bottom-right scale-50 max-[1001px]:scale-45"
                         src="../../../mascot.svg"
                         alt=""
                     />
@@ -261,7 +262,7 @@ const MasterPage = () => {
 
         if (!currentCard) {
             return (
-                <p className="centerText">
+                <p className="text-center text-ink">
                     Unable to retrieve the current card.
                 </p>
             );
@@ -305,7 +306,7 @@ const MasterPage = () => {
                 <>
                     {renderProgress()}
 
-                    <h1 className="centerText">
+                    <h1 className="text-center text-ink">
                         {termIsAnswer
                             ? currentCard.Definition
                             : currentCard.Term}
@@ -316,7 +317,7 @@ const MasterPage = () => {
                             event.preventDefault()
                         }
                     >
-                        <div className="cardContainer">
+                        <div className="flex justify-center">
                             {choices.slice(0, 2).map(
                                 (choice, index) =>
                                     renderChoice(
@@ -327,7 +328,7 @@ const MasterPage = () => {
                             )}
                         </div>
 
-                        <div className="cardContainer">
+                        <div className="flex justify-center">
                             {choices.slice(2, 4).map(
                                 (choice, index) =>
                                     renderChoice(
@@ -349,14 +350,11 @@ const MasterPage = () => {
 
                 {renderProgress()}
 
-                <h1 className="centerText">
+                <h1 className="text-center text-ink">
                     {currentCard.Term}
                 </h1>
 
-                <form
-                    className="textForm"
-                    autoComplete="off"
-                    name="textForm"
+                <TextForm
                     onSubmit={event => {
                         event.preventDefault();
 
@@ -369,27 +367,21 @@ const MasterPage = () => {
                         <p>Enter the definition</p>
                     </label>
 
-                    <input
-                        type="text"
-                        className="textInput1"
+                    <TextInput
                         id="guess"
                         name="firstname"
                         placeholder="Definition..."
                     />
 
-                    <input
-                        type="submit"
-                        value="Submit"
-                        disabled={wait}
-                    />
+                    <Button size="submit" type="submit" disabled={wait}>Submit</Button>
 
-                    <p id="noShow">
+                    <p id="noShow" className="hidden">
                         {"The correct answer is: " +
                             currentCard.Definition}
                         <br />
                         Enter the correct answer to continue
                     </p>
-                </form>
+                </TextForm>
             </>
         );
     }

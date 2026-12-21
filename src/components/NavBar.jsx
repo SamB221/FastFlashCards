@@ -3,6 +3,8 @@ import { NavLink } from 'react-router-dom';
 import { FaHome, FaSun, FaMoon, FaUser } from 'react-icons/fa';
 import { useAuth } from '../AuthContext';
 
+const navLink = 'flex items-center justify-center rounded-2xl px-4 py-2 text-xl transition-colors hover:bg-nav-hover';
+
 const NavBar = () => {
     const { user, login, logout, isAuthenticated, isLoading } = useAuth();
 
@@ -42,98 +44,67 @@ const NavBar = () => {
     }
 
     return (
-        <div className="navbar alwaysWhite">
-            <div id="leftSide">
+        <div className="grid grid-cols-[1fr_auto_1fr] bg-nav p-4 text-white max-sm:px-2">
+            <div className="flex items-center">
                 <NavLink
-                    id="link"
                     aria-label="Go to homepage"
-                    className={({ isActive }) => isActive ? 'activeNav' : ''}
+                    className={`${navLink} aria-[current=page]:bg-nav-hover`}
                     to="/">
-                    <FaHome className="inlineIcon" />
-                    <div className="hideMobile">Home</div>
+                    <FaHome className="mr-2" />
+                    <div className="max-[601px]:hidden">Home</div>
                 </NavLink>
             </div>
 
-            <div id="websitename">
-                <NavLink id="name" to="/">
-                    <h1 id="websiteTitle">FlashCards</h1>
+            <div className="m-auto flex items-center justify-center">
+                <NavLink aria-label="FlashCards home" to="/">
+                    <h1 className="max-[601px]:hidden">FlashCards</h1>
                 </NavLink>
-                <img id="websiteImage" src="../../../slidefavicon.svg" />
+                <img className="hidden scale-300 max-[601px]:block" alt="FlashCards" src="/slidefavicon.svg" />
             </div>
 
-            <div id="rightSide">
+            <div className="flex min-w-0 items-center justify-end gap-4 whitespace-nowrap max-sm:gap-1">
                 {!isLoading && (
                     user ? (
                         <button
-                            id="link"
+                            className={`${navLink} min-w-0 gap-2.5`}
                             onClick={handleLogout}
                             title={`Signed in as ${user.email}. Click to log out.`}
                             aria-label="Log out"
-                            style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                width: "fit-content",
-                                flex: "0 0 auto",
-                                gap: "10px",
-                                padding: "8px 12px"
-                            }}
                         >
                             {user.photoURL ? (
                                 <img
                                     src={user.photoURL}
                                     alt=""
                                     referrerPolicy="no-referrer"
-                                    style={{
-                                        width: "32px",
-                                        height: "32px",
-                                        minWidth: "32px",
-                                        maxWidth: "32px",
-                                        borderRadius: "50%",
-                                        objectFit: "cover",
-                                        flexShrink: 0,
-                                        margin: 0
-                                    }}
+                                    className="size-8 shrink-0 rounded-full object-cover"
                                 />
                             ) : (
-                                <FaUser className="inlineIcon" />
+                                <FaUser className="mr-2" />
                             )}
 
                             <div
-                                className="hideMobile"
-                                style={{
-                                    textAlign: "left",
-                                    lineHeight: "1.2",
-                                    width: "auto",
-                                    margin: 0
-                                }}
+                                className="min-w-0 text-left leading-tight max-[701px]:hidden"
                             >
-                                <div style={{
-                                    fontSize: "0.9rem",
-                                    fontWeight: 500
-                                }}>
+                                <div className="truncate text-[0.9rem] font-medium">
                                     {user.displayName || user.email || "Account"}
                                 </div>
 
-                                <div style={{
-                                    fontSize: "0.7rem",
-                                    opacity: 0.65
-                                }}>
+                                <div className="text-[0.7rem] opacity-65">
                                     Click to log out
                                 </div>
                             </div>
                         </button>
                     ) : (
-                        <button id="link" onClick={handleLogin}>
-                            <FaUser className="inlineIcon" />
-                            <div className="hideMobile">Log In</div>
+                        <button className={navLink} aria-label="Log in" onClick={handleLogin}>
+                            <FaUser className="mr-2" />
+                            <div className="max-[601px]:hidden">Log In</div>
                         </button>
                     )
                 )}
 
-                <button id="themeSwitch" onClick={darkLightSwitcher}>
-                    <FaSun />
-                    <FaMoon />
+                <button id="themeSwitch" aria-label="Toggle dark mode" className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-brand transition-colors hover:bg-brand-hover" onClick={darkLightSwitcher}>
+                    <FaSun className="night:hidden" />
+                    <FaMoon className="hidden night:block" />
                 </button>
             </div>
         </div>

@@ -35,9 +35,9 @@ const SetCards = ({ setname, cards, animate = false }) => {
     const displayedCards = cards ?? set;
 
     return (
-        <section className="py-4 padBottom8">
-            <div className="container-xl lg:container m-auto">
-                <div className="grid md:grid-cols-2">
+        <section className="py-4 pb-32">
+            <div className="mx-auto w-full px-4">
+                <div className="grid gap-4 p-4 min-[751px]:grid-cols-2">
                     {displayedCards.map((item, index) => (
                         <div
                             key={index}

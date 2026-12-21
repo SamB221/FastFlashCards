@@ -1,3 +1,4 @@
+import Button from '../components/Button';
 import React, { useRef, useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import Title from '../components/Title';
@@ -169,24 +170,24 @@ const UploadPage = () => {
             <Title title="Upload" back="true" />
 
             <div
-                id="uploadcontainer"
-                className={`middleBox uploadDropBox ${
-                    isDragging ? "dragging" : ""
+                data-dragging={isDragging}
+                className={`group mx-auto mt-6 min-h-[29rem] w-[min(30rem,92%)] rounded-[2rem] border-8 p-8 text-center text-white transition-colors max-sm:p-6 ${
+                    isDragging ? "border-brand bg-brand-pressed" : "border-black bg-brand-hover"
                 }`}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
             >
                 <div id="uploadtext">
-                    <h1 className="padBottom">
+                    <h1 className="pb-4">
                         Upload a CSV
                     </h1>
 
                     <h3>
                         Use the following format: Term,Definition
-                        <br />
+                        <br className="max-sm:hidden" />
                         If a comma is used in a definition, surround
-                        <br />
+                        <br className="max-sm:hidden" />
                         the definition with quotation marks.
                     </h3>
                 </div>
@@ -208,36 +209,38 @@ const UploadPage = () => {
 
                     <button
                         type="button"
-                        className="fileDropArea"
+                        className="mt-6 flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/50 bg-white/8 p-4 font-rubik [overflow-wrap:anywhere] transition-colors hover:border-white hover:bg-white/20 group-data-[dragging=true]:border-white group-data-[dragging=true]:bg-white/20"
                         disabled={isSaving}
                         onClick={() => fileInputRef.current.click()}
                     >
-                        <span className="uploadFileIcon">↑</span>
+                        <span className="text-[32px] leading-none">↑</span>
 
                         {isDragging ? (
                             <strong>Drop your file here!</strong>
                         ) : selectedFile ? (
                             <>
                                 <strong>{selectedFile.name}</strong>
-                                <small>Click or drop to replace</small>
+                                <small className="text-[13px] opacity-80">Click or drop to replace</small>
                             </>
                         ) : (
                             <>
                                 <strong>Drag and drop a file</strong>
-                                <small>or click to browse</small>
+                                <small className="text-[13px] opacity-80">or click to browse</small>
                             </>
                         )}
                     </button>
 
                     {error && (
-                        <div className="uploadError" role="alert">
+                        <div className="mt-3 text-sm text-[#ffd4d4]" role="alert">
                             {error}
                         </div>
                     )}
 
-                    <button
+                    <Button
                         id="uploaded"
-                        className="uploadButton"
+                        variant="neutral"
+                        size="upload"
+                        className="mt-4"
                         disabled={
                             !selectedFile ||
                             isSaving ||
@@ -246,7 +249,7 @@ const UploadPage = () => {
                         type="submit"
                     >
                         {isSaving ? "Uploading..." : "Upload"}
-                    </button>
+                    </Button>
                 </form>
             </div>
         </>

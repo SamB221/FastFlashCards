@@ -38,26 +38,23 @@ const HomeCards = () => {
     }, [user, isLoading, navigate]);
 
     return (
-        <section className='py-4'>
-            <div className='container-xl lg:container m-auto'>
-                <div className='grid md:grid-cols-4'>
-                    {sets.map(({ id, name, length }) => (
-                        <div
-                            key={id}
-                            className="homeCardEnter"
-                            style={{
-                                animationDelay: `${Math.min(id, 10) * 70}ms`
-                            }}
-                        >
-                            <Card
-                                key={id}
-                                setid={id}
-                                setname={name}
-                                totalcards={length}
-                            />
-                        </div>
-                    ))}
-                </div>
+        <section className="px-4 pt-6 pb-44 sm:px-12">
+            <div className="grid grid-cols-2 gap-5 min-[651px]:grid-cols-3 min-[901px]:grid-cols-4">
+                {sets.map(({ id, name, length }, index) => (
+                    <div
+                        key={id}
+                        className="homeCardEnter min-w-0"
+                        style={{
+                            animationDelay: `${Math.min(index, 10) * 70}ms`
+                        }}
+                    >
+                        <Card
+                            setid={id}
+                            setname={name}
+                            totalcards={length}
+                        />
+                    </div>
+                ))}
             </div>
         </section>
     );

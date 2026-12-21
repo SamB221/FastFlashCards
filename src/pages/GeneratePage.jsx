@@ -1,3 +1,5 @@
+import { TextForm, TextInput } from '../components/TextForm';
+import Button from '../components/Button';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Title from '../components/Title';
@@ -127,10 +129,7 @@ const GeneratePage = () => {
             <>
                 <Title title="Generate" back="true" />
 
-                <form
-                    className="textForm"
-                    autoComplete="off"
-                    name="textForm"
+                <TextForm
                     onSubmit={nameSet}
                 >
                     <label htmlFor="setName">
@@ -139,9 +138,7 @@ const GeneratePage = () => {
                         </p>
                     </label>
 
-                    <input
-                        type="text"
-                        className="textInput1"
+                    <TextInput
                         id="setName"
                         name="setName"
                         placeholder="Enter a name..."
@@ -165,15 +162,10 @@ const GeneratePage = () => {
                         </p>
                     )}
 
-                    <input
-                        className="purple"
-                        type="submit"
-                        disabled={isLoading || isSaving}
-                        value={
-                            isSaving ? "Saving..." : "All done!"
-                        }
-                    />
-                </form>
+                    <Button variant="ai" size="submit" type="submit" disabled={isLoading || isSaving}>
+                        {isSaving ? "Saving..." : "All done!"}
+                    </Button>
+                </TextForm>
             </>
         );
     }
@@ -183,35 +175,35 @@ const GeneratePage = () => {
             <>
                 <Title title="Generate" back="true" />
 
-                <h1 className="centerText">
+                <h1 className="text-center text-ink">
                     How does this look?
                 </h1>
 
-                <p className="centerText">
+                <p className="text-center text-ink">
                     You can edit individual terms after saving
                 </p>
 
                 <section className="py-4">
-                    <div className="container-xl lg:container m-auto">
-                        <div className="grid md:grid-cols-4">
+                    <div className="mx-auto w-full px-4">
+                        <div className="grid grid-cols-2 p-4 gap-5 min-[651px]:grid-cols-3 min-[901px]:grid-cols-4">
                             {set.map((item, index) => (
                                 <div
                                     key={index}
-                                    className="miniCard purpleDrop animateCard"
+                                    className="rounded-2xl bg-card p-6 text-ink [overflow-wrap:anywhere] drop-shadow-[3px_3px_2px_var(--purplePrimary)] animateCard"
                                     style={{
                                         animationDelay: `${index * 0.04}s`
                                     }}
                                 >
                                     <h2
                                         id="term"
-                                        className="floatLeft font-bold"
+                                        className="float-left font-bold"
                                     >
                                         {item.Term}
                                     </h2>
 
                                     <br />
 
-                                    <p id="cardCount">
+                                    <p className="my-4">
                                         {item.Definition}
                                     </p>
                                 </div>
@@ -220,20 +212,20 @@ const GeneratePage = () => {
                     </div>
                 </section>
 
-                <div className="dualButtonsRow pad1">
-                    <button
-                        className="redBtn dualButtonRow"
+                <div className="flex w-full justify-center gap-4 p-4">
+                    <Button
+                        variant="danger" className="w-60"
                         onClick={goBack}
                     >
                         No, go back
-                    </button>
+                    </Button>
 
-                    <button
-                        className="grnBtn dualButtonRow purple"
+                    <Button
+                        variant="ai" className="w-60"
                         onClick={approveSet}
                     >
                         Looks good
-                    </button>
+                    </Button>
                 </div>
             </>
         );
@@ -243,10 +235,7 @@ const GeneratePage = () => {
         <>
             <Title title="Generate" back="true" />
 
-            <form
-                className="textForm"
-                autoComplete="off"
-                name="textForm"
+            <TextForm
                 onSubmit={handleTextForm}
             >
                 <label htmlFor="prompt">
@@ -255,9 +244,7 @@ const GeneratePage = () => {
                     </p>
                 </label>
 
-                <input
-                    type="text"
-                    className="textInput1"
+                <TextInput
                     id="prompt"
                     name="prompt"
                     placeholder="Enter a prompt..."
@@ -279,17 +266,13 @@ const GeneratePage = () => {
                     </p>
                 )}
 
-                <input
-                    className="purple"
-                    type="submit"
-                    value="Generate!"
-                />
+                <Button variant="ai" size="submit" type="submit">Generate!</Button>
 
                 <img
-                    id="mascot"
+                    className="absolute right-0 bottom-0 origin-bottom-right scale-50 max-[1001px]:scale-45"
                     src="../../../mascot.svg"
                 />
-            </form>
+            </TextForm>
         </>
     );
 };

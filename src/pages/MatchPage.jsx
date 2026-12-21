@@ -1,3 +1,4 @@
+import Button from '../components/Button';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import Title from '../components/Title';
@@ -323,7 +324,7 @@ const MatchPage = () => {
             <>
                 <Title title={setName || "Match"} back="true" />
 
-                <p className="centerText">
+                <p className="text-center text-ink">
                     {error || "This set has no flashcards."}
                 </p>
             </>
@@ -335,19 +336,19 @@ const MatchPage = () => {
             <>
                 <Title title={setName} back="true" />
 
-                <div className="feedbackBox padBottom2">
-                    <h1 className="centerText pad1 white">
+                <div className="mx-auto mt-12 w-4/5 rounded-[2rem] bg-card min-[1001px]:relative pb-8">
+                    <h1 className="text-center text-ink p-4">
                         Great job! You finished in {counter.toFixed(1)} seconds
                     </h1>
 
-                    <button
-                        className="centerBtn grnBtn"
+                    <Button
+                        className="mx-auto mt-8 block w-80 max-w-full"
                         aria-label="restart"
                         type="button"
                         onClick={reset}
                     >
                         Again!
-                    </button>
+                    </Button>
                 </div>
             </>
         );
@@ -357,20 +358,20 @@ const MatchPage = () => {
         <>
             <Title title={setName} back="true" />
 
-            <section className="matchPage">
-                <div className="matchStats">
-                    <p className="matchTimer">
+            <section className="mx-auto w-[min(90%,1500px)] pt-1 pb-4 max-[651px]:w-[94%]">
+                <div className="mb-3 flex flex-col items-center gap-2 text-ink">
+                    <p className="text-[22px] font-medium tabular-nums">
                         {counter.toFixed(1)}s
                     </p>
 
                     <progress
-                        className="progressBar"
+                        className="progressBar h-1.5 w-full rounded-full"
                         value={progressBar}
                         max={1}
                     />
                 </div>
 
-                <div className="matchGrid">
+                <div className="grid auto-rows-[clamp(75px,calc((100dvh-285px)/4),132px)] grid-cols-4 gap-2.5 max-[651px]:auto-rows-[clamp(70px,calc((100dvh-250px)/4),110px)] max-[651px]:grid-cols-2 max-[651px]:gap-2">
                     {currentCards.map((card, index) => (
                         <MatchCard
                             key={index}

@@ -1,0 +1,40 @@
+#cardcontainer {
+    @apply relative mx-auto mt-[3%] h-[25rem] w-[min(41.75rem,92%)];
+    perspective: 1000px;
+}
+
+#card {
+    @apply absolute inset-0 rounded-[2rem] border-2 border-black text-ink shadow-md;
+    transform-style: preserve-3d;
+    transition: transform 0.2s;
+}
+
+#cardfront, #cardback {
+    @apply absolute inset-0 flex items-center justify-center rounded-[2rem] bg-card;
+    backface-visibility: hidden;
+}
+
+#cardback, #card.flip {
+    transform: rotateX(180deg);
+}
+
+.progressBar {
+    /* Chrome and Safari */
+    &::-webkit-progress-bar {
+        background: var(--cardColorSecondary);
+        border-radius: 100px;
+    }
+
+    &::-webkit-progress-value {
+        background-color: var(--primary);
+        border-top-left-radius: 100px;
+        border-bottom-left-radius: 100px;
+    }
+
+    /* Firefox */
+    &::-moz-progress-bar {
+        background-color: var(--primary);
+        border-top-left-radius: 100px;
+        border-bottom-left-radius: 100px;
+    }
+}
