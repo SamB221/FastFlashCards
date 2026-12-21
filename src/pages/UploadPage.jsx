@@ -168,21 +168,21 @@ const UploadPage = () => {
     const prompt = isDragging ? "Drop your file here" : selectedFile?.name || "Choose a file";
 
     return (
-        <SetCreationLayout title="Upload a CSV" backTo="/add" backLabel="Back to Add a set">
+        <SetCreationLayout title="Upload a CSV" backTo="/add" backLabel="Add a set">
             <form
                 onSubmit={handleSubmit}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className="overflow-hidden rounded-2xl border-[3px] border-black font-rubik text-ink shadow-[0_4px_0_black]"
+                className="overflow-hidden rounded-2xl border-[1.5px] border-[#333] bg-white shadow-deck night:border-neutral-500 night:bg-neutral-900 night:shadow-deck-dark"
             >
-                <div className="border-b-2 border-black bg-card p-5 sm:p-7">
-                    <h2 className="text-lg font-bold">File format</h2>
-                    <p className="mt-1 text-base">
+                <div className="border-b border-black/15 night:border-white/20 p-5 sm:p-7">
+                    <h2 className="text-xl font-semibold">File format</h2>
+                    <p className="mt-2 text-base opacity-80">
                         Use one card per line, with the term first and no header row.
                         Put quotes around any field that contains a comma.
                     </p>
-                    <pre className="mt-4 whitespace-pre-wrap rounded-xl bg-page p-4 text-sm [overflow-wrap:anywhere]">
+                    <pre className="mt-4 whitespace-pre-wrap rounded-xl bg-[#f2f5f1] night:bg-neutral-800 p-4 text-sm [overflow-wrap:anywhere]">
                         {'Mercury,Closest planet to the Sun\nMars,"A cold, rocky planet"'}
                     </pre>
                     <p className="mt-3 text-sm opacity-80">The file name becomes your set title.</p>
@@ -205,10 +205,10 @@ const UploadPage = () => {
                     disabled={isSaving}
                     onClick={() => fileInputRef.current.click()}
                     data-dragging={isDragging}
-                    className="flex w-full flex-col items-center bg-[#def9ed] px-5 pt-2 pb-7 transition-colors hover:bg-[#c4f3df] focus-visible:-outline-offset-4 focus-visible:outline-current disabled:cursor-wait data-[dragging=true]:bg-[#adf0d1] night:bg-[#18382e] night:hover:bg-[#215040] night:data-[dragging=true]:bg-[#28684f]"
+                    className="flex w-full flex-col items-center bg-mint px-5 pt-1 pb-5 transition-colors hover:bg-[#c4f3df] focus-visible:-outline-offset-4 focus-visible:outline-current disabled:cursor-wait data-[dragging=true]:bg-[#adf0d1] night:bg-[#18382e] night:hover:bg-[#215040] night:data-[dragging=true]:bg-[#28684f]"
                 >
-                    <img src="/uploadIcon.svg" alt="" className="size-32 sm:size-40" />
-                    <strong aria-live="polite" className="max-w-full text-xl [overflow-wrap:anywhere] sm:text-2xl">
+                    <img src="/uploadIcon.svg" alt="" className="size-24 sm:size-32" />
+                    <strong aria-live="polite" className="max-w-full text-xl font-semibold [overflow-wrap:anywhere]">
                         {prompt}
                     </strong>
                     <span className="mt-1 text-sm opacity-80 sm:text-base">
@@ -216,7 +216,7 @@ const UploadPage = () => {
                     </span>
                 </button>
 
-                <div className="bg-[#def9ed] px-5 pb-5 sm:px-7 sm:pb-7 night:bg-[#18382e]">
+                <div className="border-t border-black/15 p-5 sm:px-7 night:border-white/20">
                     {error && (
                         <p className="mb-3 text-base font-medium text-red-800 night:text-red-300" role="alert">
                             {error}
@@ -225,8 +225,9 @@ const UploadPage = () => {
 
                     <Button
                         type="submit"
-                        size="submit"
-                        className="my-0 text-lg font-medium"
+                        variant="mint"
+                        size="action"
+                        className="w-full"
                         disabled={!selectedFile || isSaving || isLoading}
                     >
                         {isSaving ? "Uploading…" : "Upload"}

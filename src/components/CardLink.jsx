@@ -13,7 +13,7 @@ export default function CardLink({ id, name, length, percent, index }) {
         <article
             onFocus={() => setAnimate(false)}
             style={{ animationDelay: `${120 + Math.min(index, 10) * 70}ms` }}
-            className={`${animate ? 'homeCardEnter' : ''} relative flex min-w-0 flex-col rounded-2xl border-[1.5px] border-[#333] bg-white p-4 shadow-[0_14px_0_#b9bdb7] sm:p-5 night:border-neutral-500 night:bg-neutral-900 night:shadow-[0_14px_0_#414541]`}
+            className={`${animate ? 'homeCardEnter' : ''} relative flex min-w-0 flex-col rounded-2xl border-[1.5px] border-[#333] bg-white p-4 shadow-deck sm:p-5 night:border-neutral-500 night:bg-neutral-900 night:shadow-deck-dark`}
         >
             <div className="mb-4 flex items-center justify-between">
                 <div className="rounded-xl bg-[#ebf5eb] p-2.5 text-[#287853]">

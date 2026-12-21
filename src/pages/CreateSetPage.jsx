@@ -1,7 +1,8 @@
 import Button from '../components/Button';
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Title from '../components/Title';
+import { Download, Plus, Trash2, X } from 'lucide-react';
+import SetCreationLayout from '../components/SetCreationLayout';
 import CardBuilder from '../components/CardBuilder';
 import { useAuth } from '../AuthContext';
 import editSet from '../functions/editSet';
@@ -101,10 +102,7 @@ const CreateSetPage = () => {
 
     useEffect(() => {
         if (elementsAddedRef.current) {
-            window.scrollTo({
-                top: document.body.scrollHeight,
-                behavior: 'smooth'
-            });
+            document.getElementById(`term${lastId.current}`)?.focus();
 
             elementsAddedRef.current = false;
         }
@@ -124,12 +122,12 @@ const CreateSetPage = () => {
         })).filter(card => card.Term && card.Definition);
 
         if (!name) {
-            showError("You must enter a set name to create a set");
+            showError("Enter a name for your set.");
             return;
         }
 
         if (set.length < 4) {
-            showError("You need at least 4 complete cards to create a set");
+            showError("Complete at least 4 cards before saving.");
             return;
         }
 
@@ -223,61 +221,69 @@ const CreateSetPage = () => {
         });
     };
 
+    const complete = cards.filter(cardId =>
+        cardData[cardId]?.term?.trim() && cardData[cardId]?.definition?.trim()
+    ).length;
+
     return (
-        <>
+        <SetCreationLayout
+            wide
+            title={isEdit ? "Edit set" : "Create a set"}
+            backTo={isEdit ? `/set/${encodeURIComponent(id)}` : "/add"}
+            backLabel={isEdit ? "Back to set" : "Add a set"}
+        >
             <dialog
                 ref={modalRef}
                 aria-labelledby="error-title"
-                className="m-auto w-4/5 rounded-[2rem] bg-page text-ink shadow-xl backdrop:bg-black/40 motion-safe:open:animate-[animatetop_0.4s]"
+                aria-describedby="error-message"
+                className="m-auto w-[min(92%,26rem)] rounded-2xl border border-[#333] bg-white p-6 text-[#262626] shadow-deck backdrop:bg-black/40 night:bg-neutral-900 night:text-neutral-100 night:shadow-deck-dark"
                 onClick={event => {
                     if (event.target === event.currentTarget) event.currentTarget.close();
                 }}
             >
-                <div className="bg-[#f00] px-8 py-4 text-white">
-                    <button
-                        type="button"
-                        aria-label="Close"
-                        className="float-right text-[28px] font-bold hover:text-black"
-                        onClick={() => modalRef.current.close()}
-                    >
-                        &times;
+                <div className="flex items-center justify-between">
+                    <h2 id="error-title" className="text-xl font-semibold">Set error</h2>
+                    <button type="button" aria-label="Close" className="p-2" onClick={() => modalRef.current.close()}>
+                        <X size={20} />
                     </button>
-                    <h1 id="error-title">Can't save set</h1>
                 </div>
-                <h2 className="p-8">{errorMessage}</h2>
+                <p id="error-message" className="mt-2 text-base">{errorMessage}</p>
             </dialog>
 
-            <Title
-                title={isEdit ? "Edit " + setName : "Create Set"}
-                back="true"
-            />
-
-            {editLoaded && !isLoading ? (
+            {editLoaded && !isLoading && (
                 <>
-                    <div className="px-20 pt-4 pb-[100px] text-ink max-sm:px-6">
-                        <input
-                            type="text"
-                            autoComplete="off"
-                            className="my-2 w-full border-b-4 border-ink px-2.5 py-1.5"
-                            id="setName"
-                            name="firstname"
-                            value={setName}
-                            onChange={event =>
-                                setSetName(event.target.value)
-                            }
-                            maxLength={100}
-                            placeholder="Set name..."
-                        />
+                    <fieldset disabled={isSaving} className="min-w-0">
+                        <div className="mb-10 flex items-center gap-4 rounded-2xl border-[1.5px] border-[#333] bg-butter p-5 text-[#262626] shadow-mode sm:px-7">
+                            <img src="/manualIcon.svg" alt="" className="hidden size-28 sm:block" />
+                            <label className="min-w-0 flex-1 text-xl font-semibold">
+                                Set name
+                                <input
+                                    type="text"
+                                    autoComplete="off"
+                                    className="mt-2 block w-full rounded-xl border border-black/30 bg-white px-4 py-3 text-base font-normal"
+                                    id="setName"
+                                    value={setName}
+                                    onChange={event => setSetName(event.target.value)}
+                                    maxLength={100}
+                                    placeholder="e.g. Spanish food vocabulary"
+                                />
+                            </label>
+                        </div>
 
-                        <label htmlFor="setName">
-                            <p>
-                                {isEdit
-                                    ? "Edit set name"
-                                    : "Enter the set name"}
-                            </p>
-                        </label>
-
-                        <div id="cardBuilders">
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="text-xl font-semibold">Cards <span className="ml-1 text-base font-normal opacity-75">{cards.length}</span></h2>
+                            {isEdit && (
+                                <div className="flex gap-4 text-sm font-medium">
+                                    <button type="button" className="flex items-center gap-1.5 py-2 hover:underline" onClick={handleExport}>
+                                        <Download size={16} /> Export CSV
+                                    </button>
+                                    <button type="button" className="flex items-center gap-1.5 py-2 text-red-700 hover:underline night:text-red-300" onClick={handleDelete}>
+                                        <Trash2 size={16} /> Delete set
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                        <div className="grid gap-4">
                             {cards.map((cardId, index) => (
                                 <CardBuilder
                                     key={cardId}
@@ -288,59 +294,28 @@ const CreateSetPage = () => {
                                     removeCard={removeCard}
                                 />
                             ))}
-
-                            <form
-                                className="mt-8 flex flex-col justify-evenly rounded-[2rem] bg-card"
-                                onClick={addCard}
-                            >
-                                <div className="m-8">
-                                    <h1 className="text-center text-ink select-none">
-                                        +
-                                    </h1>
-                                </div>
-                            </form>
                         </div>
-                    </div>
+                    </fieldset>
 
-                    <div className="pointer-events-none fixed inset-x-5 bottom-5 z-10 flex items-center justify-between gap-3 max-[601px]:inset-x-2.5 max-[601px]:bottom-2.5 max-[601px]:gap-2">
-                        <div className="flex items-center gap-2.5 max-[601px]:gap-1.5">
-                            {isEdit && (
-                                <>
-                                    <Button
-                                        size="toolbar" variant="danger"
-                                        type="button"
-                                        onClick={handleDelete}
-                                        disabled={isSaving}
-                                    >
-                                        Delete Set
-                                    </Button>
-
-                                    <Button
-                                        size="toolbar"
-                                        type="button"
-                                        onClick={handleExport}
-                                        disabled={isSaving}
-                                    >
-                                        Export CSV
-                                    </Button>
-                                </>
-                            )}
-                        </div>
-
-                        <Button
-                            size="toolbar"
+                    <div className="sticky bottom-0 mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-black/15 bg-[#fbfbfa] py-4 night:border-white/20 night:bg-[#181a19]">
+                        <button
                             type="button"
-                            onClick={handleSubmit}
+                            className="flex items-center gap-1 rounded-xl border border-current px-3 py-3 font-medium hover:bg-card"
+                            onClick={addCard}
                             disabled={isSaving}
                         >
-                            {isSaving ? "Saving..." : isEdit ? "Save Changes" : "Done"}
+                            <Plus size={18} /> Add card
+                        </button>
+                        <span className="order-last w-full text-center text-sm opacity-75 sm:order-none sm:w-auto">
+                            {complete} complete
+                        </span>
+                        <Button variant="mint" size="action" onClick={handleSubmit} disabled={isSaving}>
+                            {isSaving ? "Saving…" : isEdit ? "Save changes" : "Create set"}
                         </Button>
                     </div>
                 </>
-            ) : (
-                <p className="text-center text-ink">Loading...</p>
             )}
-        </>
+        </SetCreationLayout>
     );
 };
 

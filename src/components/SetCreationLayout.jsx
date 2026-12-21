@@ -1,20 +1,19 @@
-import { ChevronLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export default function SetCreationLayout({ title, backTo, backLabel, onBack, children }) {
+export default function SetCreationLayout({ title, backTo, backLabel, onBack, wide = false, children }) {
+    const backStyle = 'inline-flex items-center gap-2 opacity-75 hover:underline';
+    const backContent = <><ArrowLeft size={17} /> {backLabel}</>;
+
     return (
-        <main className="mx-auto max-w-2xl px-4 pt-8 pb-12 sm:pt-12">
-            <header className="mb-6 flex items-center gap-2 text-ink">
+        <main className={`mx-auto py-8 ${wide ? 'max-w-4xl' : 'max-w-2xl'}`}>
+            <header className="mb-6">
                 {onBack ? (
-                    <button type="button" onClick={onBack} aria-label={backLabel} className="hover:text-brand">
-                        <ChevronLeft size={32} strokeWidth={3} />
-                    </button>
+                    <button type="button" onClick={onBack} className={backStyle}>{backContent}</button>
                 ) : (
-                    <Link to={backTo} aria-label={backLabel} className="hover:text-brand">
-                        <ChevronLeft size={32} strokeWidth={3} />
-                    </Link>
+                    <Link to={backTo} className={backStyle}>{backContent}</Link>
                 )}
-                <h1 className="font-bold">{title}</h1>
+                <h1 className="mt-5 text-2xl font-semibold sm:text-3xl">{title}</h1>
             </header>
             {children}
         </main>

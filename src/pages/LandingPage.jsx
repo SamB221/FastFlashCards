@@ -3,9 +3,9 @@ import SetChoices from '../components/SetChoices';
 
 export default function LandingPage() {
     return (
-        <main className="mx-auto max-w-2xl px-4 pt-8 pb-28 text-center text-ink sm:pt-12">
-            <h1>Welcome to Fast FlashCards!</h1>
-            <p className="mt-1 mb-7">Let's create your first set.</p>
+        <main className="mx-auto max-w-2xl pt-8 pb-28 sm:pt-12">
+            <h1 className="text-2xl font-semibold sm:text-3xl">Welcome to Fast FlashCards!</h1>
+            <p className="mt-2 mb-7 text-base opacity-75">Let's create your first set.</p>
             <SetChoices />
             <GuestNotice />
         </main>

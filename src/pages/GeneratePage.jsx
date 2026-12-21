@@ -6,7 +6,7 @@ import SetCreationLayout from '../components/SetCreationLayout';
 import { useAuth } from '../AuthContext';
 import editSet from '../functions/editSet';
 
-const fieldStyle = 'mt-2 w-full rounded-xl border-2 border-black bg-page px-4 py-3 text-base placeholder:text-ink/60';
+const fieldStyle = 'mt-2 w-full rounded-xl border border-[#c7cdc7] bg-[#fbfbfa] night:border-neutral-600 night:bg-neutral-800 px-4 py-3 text-base placeholder:text-ink/60';
 
 const GeneratePage = () => {
     const { user, isLoading } = useAuth();
@@ -125,16 +125,16 @@ const GeneratePage = () => {
         <SetCreationLayout
             title="Generate with AI"
             backTo="/add"
-            backLabel={naming ? "Back to review" : reviewing ? "Edit prompt" : "Back to Add a set"}
+            backLabel={naming ? "Review cards" : reviewing ? "Edit prompt" : "Add a set"}
             onBack={reviewing || naming ? goBack : undefined}
         >
-            <section className="overflow-hidden rounded-2xl border-[3px] border-black bg-card font-rubik text-ink shadow-[0_4px_0_black]">
-                <header className="flex items-center justify-between gap-2 border-b-2 border-black bg-[#eee5ff] pl-5 sm:pl-7 night:bg-[#35284a]">
+            <section className="overflow-hidden rounded-2xl border-[1.5px] border-[#333] bg-white shadow-deck night:border-neutral-500 night:bg-neutral-900 night:shadow-deck-dark">
+                <header className="flex items-center justify-between gap-2 border-b border-black/15 bg-lavender night:border-white/20 pl-5 sm:pl-7 night:bg-[#35284a]">
                     <div className="py-5">
-                        <h2 className="text-xl font-bold sm:text-2xl">
+                        <h2 className="text-xl font-semibold">
                             {naming ? "Name your set" : reviewing ? `Review ${count}` : "What are you studying?"}
                         </h2>
-                        <p className="mt-1 text-sm sm:text-base">
+                        <p className="mt-2 text-sm opacity-80 sm:text-base">
                             {naming && `Choose a title for your ${count} so you can find this set later.`}
                             {reviewing && "Check the answers for accuracy. You can edit individual cards after saving."}
                             {!naming && !reviewing && "Include a topic, difficulty level and how many cards you want."}
@@ -148,20 +148,20 @@ const GeneratePage = () => {
                         <dl
                             aria-label="Generated flashcards"
                             tabIndex={0}
-                            className="max-h-[50dvh] divide-y divide-ink/20 overflow-y-auto bg-page focus-visible:-outline-offset-4"
+                            className="max-h-[50dvh] divide-y divide-black/10 overflow-y-auto night:divide-white/15 focus-visible:-outline-offset-4"
                         >
                             {set.map(({ Term, Definition }, index) => (
                                 <div key={index} className="grid gap-1 px-5 py-4 [overflow-wrap:anywhere] sm:grid-cols-[2fr_3fr] sm:gap-5 sm:px-7">
-                                    <dt className="font-bold">{Term}</dt>
+                                    <dt className="font-semibold">{Term}</dt>
                                     <dd>{Definition}</dd>
                                 </div>
                             ))}
                         </dl>
-                        <div className="flex items-center justify-between gap-3 border-t-2 border-black p-5 sm:px-7">
+                        <div className="flex items-center justify-between gap-3 border-t border-black/15 night:border-white/20 p-5 sm:px-7">
                             <button type="button" onClick={goBack} className="font-medium underline underline-offset-4">
                                 Edit prompt
                             </button>
-                            <Button variant="ai" onClick={() => setStatus("naming")}>
+                            <Button variant="ai" size="action" onClick={() => setStatus("naming")}>
                                 Name set
                             </Button>
                         </div>
@@ -174,7 +174,7 @@ const GeneratePage = () => {
                     >
                         {naming ? (
                             <>
-                                <label htmlFor="setName" className="text-lg font-bold">Set name</label>
+                                <label htmlFor="setName" className="text-lg font-semibold">Set name</label>
                                 <input
                                     className={fieldStyle}
                                     id="setName"
@@ -189,7 +189,7 @@ const GeneratePage = () => {
                             </>
                         ) : (
                             <>
-                                <label htmlFor="prompt" className="text-lg font-bold">Your prompt</label>
+                                <label htmlFor="prompt" className="text-lg font-semibold">Your prompt</label>
                                 <textarea
                                     className={fieldStyle}
                                     id="prompt"
@@ -212,9 +212,9 @@ const GeneratePage = () => {
 
                         <Button
                             variant="ai"
-                            size="submit"
+                            size="action"
                             type="submit"
-                            className="mt-5 mb-0 flex items-center justify-center gap-2 text-lg font-medium"
+                            className="mt-5 flex w-full items-center justify-center gap-2"
                             disabled={naming ? isLoading || isSaving : generating || !prompt.trim()}
                         >
                             {(generating || isSaving) && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}

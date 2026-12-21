@@ -5,8 +5,12 @@
 @custom-variant night (&:where(.darkmode, .darkmode *));
 
 @theme inline {
-    --shadow-stack: 2px 2px #cfd3da, 4px 4px #a9afb9;
-    --shadow-stack-dark: 2px 2px #303030, 4px 4px #111;
+    --shadow-mode: 0 10px 0 #333;
+    --shadow-deck: 0 14px 0 #b9bdb7;
+    --shadow-deck-dark: 0 14px 0 #414541;
+    --color-mint: #dcefe1;
+    --color-butter: #fff1c9;
+    --color-lavender: #eee5ff;
     --font-rubik: Rubik, sans-serif;
     --color-brand: var(--primary);
     --color-brand-hover: var(--secondary);

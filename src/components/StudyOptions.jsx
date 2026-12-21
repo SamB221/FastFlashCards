@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import StackIcon from './StackIcon';
 
 const modes = [
-    { path: 'basic', title: 'Flashcards', hint: 'Review terms', Icon: StackIcon, color: 'bg-[#dcefe1]' },
-    { path: 'master', title: 'Mastery', hint: 'Learn every card', Icon: Brain, color: 'bg-[#fff1c9]' },
+    { path: 'basic', title: 'Flashcards', hint: 'Review terms', Icon: StackIcon, color: 'bg-mint' },
+    { path: 'master', title: 'Mastery', hint: 'Learn every card', Icon: Brain, color: 'bg-butter' },
     { path: 'match', title: 'Match', hint: 'Test your recall', Icon: LayoutGrid, color: 'bg-[#dce9fd]' },
 ];
 

@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const choices = [
@@ -7,52 +7,40 @@ const choices = [
         image: '/uploadIcon.svg',
         title: 'Upload from CSV',
         description: 'Import an existing file.',
+        color: 'bg-mint',
     },
     {
         to: '/create',
         image: '/manualIcon.svg',
         title: 'Create manually',
         description: 'Type your own cards.',
+        color: 'bg-butter',
     },
     {
         to: '/generate',
         image: '/mascot.svg',
         title: 'Generate with AI',
         description: 'Start with a topic.',
-        featured: true,
+        color: 'bg-lavender',
+        align: 'self-end object-bottom',
     },
 ];
 
 export default function SetChoices() {
     return (
-        <nav
-            aria-label="Ways to add a set"
-            className="mx-auto w-full max-w-2xl divide-y-2 divide-black overflow-hidden rounded-2xl border-[3px] border-black text-left text-ink shadow-[0_4px_0_black]"
-        >
-            {choices.map(({ to, image, title, description, featured }) => (
+        <nav aria-label="Ways to add a set" className="grid gap-6 text-left text-[#262626] sm:gap-7">
+            {choices.map(({ to, image, title, description, color, align = '' }) => (
                 <Link
                     key={to}
                     to={to}
-                    className={`group grid grid-cols-[26%_1fr_auto] items-center gap-2 px-3 transition-colors focus-visible:-outline-offset-4 focus-visible:outline-current sm:gap-6 sm:px-6 ${
-                        featured
-                            ? 'bg-[#eee5ff] hover:bg-[#e2d2ff] night:bg-[#35284a] night:hover:bg-[#493660]'
-                            : 'bg-[#def9ed] hover:bg-[#c4f3df] night:bg-[#18382e] night:hover:bg-[#215040]'
-                    }`}
+                    className={`${color} grid grid-cols-[24%_1fr_auto] items-center gap-3 overflow-hidden rounded-2xl border-[1.5px] border-[#333] px-3 shadow-mode motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 sm:gap-5 sm:px-5`}
                 >
-                    <img
-                        src={image}
-                        alt=""
-                        className={`h-28 w-full object-contain sm:h-36 ${featured ? 'self-end object-bottom' : ''}`}
-                    />
+                    <img src={image} alt="" className={`h-24 w-full object-contain sm:h-32 ${align}`} />
                     <div className="py-4">
-                        <h2 className="text-lg font-bold leading-tight sm:text-2xl">{title}</h2>
-                        <p className="mt-1 text-sm opacity-75 sm:text-lg">{description}</p>
+                        <h2 className="text-lg font-semibold leading-tight sm:text-xl">{title}</h2>
+                        <p className="mt-1 text-sm opacity-80 sm:mt-2 sm:text-base">{description}</p>
                     </div>
-                    <ChevronRight
-                        aria-hidden="true"
-                        strokeWidth={3}
-                        className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 sm:size-7"
-                    />
+                    <ArrowUpRight size={19} aria-hidden="true" />
                 </Link>
             ))}
         </nav>
