@@ -1,3 +1,4 @@
+import { summarize } from './mastery.js';
 import {
     collection,
     doc,
@@ -87,7 +88,8 @@ const editSet = {
                         sets.push({
                             id: key,
                             name: parsed.name ?? key,
-                            length: parsed.set.length
+                            length: parsed.set.length,
+                            percent: summarize(parsed.set).percent
                         });
                     }
                 } catch (error) {
@@ -104,12 +106,12 @@ const editSet = {
             querySnapshot.forEach((docSnap) => {
                 const data = docSnap.data();
 
+                const cards = Array.isArray(data.set) ? data.set : [];
                 sets.push({
                     id: docSnap.id,
                     name: data.name ?? docSnap.id,
-                    length: Array.isArray(data.set)
-                        ? data.set.length
-                        : 0
+                    length: cards.length,
+                    percent: summarize(cards).percent
                 });
             });
         }

@@ -86,7 +86,7 @@
 
 /* Homepage card entrance */
 .homeCardEnter {
-    animation: homeCardFlip 450ms ease-out both;
+    animation: homeCardFlip 450ms ease-out backwards;
     transform-origin: center;
     backface-visibility: hidden;
 }

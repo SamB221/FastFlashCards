@@ -1,3 +1,4 @@
+import { MAX_MASTERY } from '../functions/mastery';
 import { TextForm, TextInput } from '../components/TextForm';
 import Button from '../components/Button';
 import React, { useEffect, useMemo } from 'react';
@@ -17,7 +18,6 @@ import useFlashCardController from '../hooks/useFlashCardController';
 const MasterPage = () => {
     const { id } = useParams();
     const location = useLocation();
-    const numLevels = 5;
 
     const {
         set,
@@ -41,7 +41,7 @@ const MasterPage = () => {
         isSaving,
         error,
         saveError
-    } = useFlashCardController(id, numLevels);
+    } = useFlashCardController(id, MAX_MASTERY);
 
     const currentCard = set[currentIndex];
 

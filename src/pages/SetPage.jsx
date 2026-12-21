@@ -1,8 +1,9 @@
-import Button from '../components/Button';
-import React, { useState, useEffect } from 'react';
-import SetCards from '../components/SetCards';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, Pencil } from 'lucide-react';
+import MasterySummary from '../components/MasterySummary';
+import StudyOptions from '../components/StudyOptions';
+import TermList from '../components/TermList';
 import { Link, useNavigate, useParams } from "react-router-dom";
-import Title from '../components/Title';
 import { useAuth } from "../AuthContext";
 import editSet from '../functions/editSet';
 
@@ -11,8 +12,7 @@ const SetPage = () => {
     const { user, isLoading } = useAuth();
     const navigate = useNavigate();
 
-    const [setName, setSetName] = useState("");
-    const [loaded, setLoaded] = useState(false);
+    const [details, setDetails] = useState(null);
     const [error, setError] = useState("");
 
     useEffect(() => {
@@ -20,7 +20,7 @@ const SetPage = () => {
 
         let cancelled = false;
 
-        setLoaded(false);
+        setDetails(null);
         setError("");
 
         async function fetchData() {
@@ -34,8 +34,7 @@ const SetPage = () => {
                     return;
                 }
 
-                setSetName(data.name);
-                setLoaded(true);
+                setDetails(data);
             } catch (error) {
                 console.error(error);
 
@@ -58,33 +57,27 @@ const SetPage = () => {
         );
     }
 
-    if (!loaded || isLoading) return null;
+    if (!details || isLoading) return null;
+    const cards = details.set ?? [];
 
     return (
-        <>
-            <Title title={setName} back="true" />
-
-            <SetCards setname={id} animate={true}/>
-
-            <Button
-                variant="danger" className="fixed bottom-12 left-[min(3rem,4vw)] h-16 w-40 max-sm:w-32"
-                onClick={() => navigate("edit")}
-            >
-                Edit
-            </Button>
-
-            <div className="group fixed right-[min(3rem,4vw)] bottom-12 h-16 w-36 text-white">
-                <Button className="w-full group-hover:rounded-t-none group-focus-within:rounded-t-none">
-                    Start
-                </Button>
-
-                <div className="absolute bottom-[50px] z-10 hidden w-full bg-nav group-hover:block group-focus-within:block [&_a]:block [&_a]:px-4 [&_a]:py-3 [&_a:hover]:bg-brand">
-                    <Link to="match">Match</Link>
-                    <Link to="master">Master</Link>
-                    <Link to="basic">Basic</Link>
+        <main className="pt-8">
+            <Link to="/" className="inline-flex items-center gap-2 opacity-75 hover:underline">
+                <ArrowLeft size={17} /> Your sets
+            </Link>
+            <div className="mt-5 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                    <h1 className="text-2xl font-semibold [overflow-wrap:anywhere] sm:text-3xl">{details.name}</h1>
+                    <p className="mt-1 text-base opacity-75">{cards.length} {cards.length === 1 ? 'card' : 'cards'}</p>
                 </div>
+                <Link to="edit" className="flex shrink-0 items-center gap-2 rounded-xl border-[1.5px] border-current px-3 py-2.5 hover:bg-card">
+                    <Pencil size={16} /> Edit set
+                </Link>
             </div>
-        </>
+            <MasterySummary cards={cards} />
+            <StudyOptions />
+            <TermList cards={cards} />
+        </main>
     );
 };
 
